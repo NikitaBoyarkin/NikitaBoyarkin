@@ -677,6 +677,26 @@ def _truncate(text: str, limit: int) -> str:
     return text if len(text) <= limit else text[: limit - 1] + "\u2026"
 
 
+def _clamp_note(text: str, limit: int) -> str:
+    """Shorten a quoted result at a clause boundary, never mid-word.
+
+    A card that ends ``…calibrated by simulati…`` reads as a rendering bug: the
+    line is a quotation from the case study, so it should stop where a clause
+    stops. Falls back to the last word boundary and an ellipsis.
+    """
+    if len(text) <= limit:
+        return text
+    head = text[:limit]
+    for marker in ("; ", ". ", " — "):
+        cut = head.rfind(marker)
+        if cut >= limit // 2:
+            if marker == " — ":
+                return head[:cut].rstrip(" ,;—-")
+            return head[: cut + 1]
+    cut = head.rfind(" ")
+    return (head[:cut] if cut > 0 else head).rstrip(" ,;—-") + "\u2026"
+
+
 def build_top_languages_svg(langs: list[tuple[str, int, str]]) -> str:
     import math
 
@@ -871,6 +891,29 @@ LAYER_PLAIN_LABELS = {
     "causal": "Causal",
 }
 
+# The catalogue is tiered, not flat. Six cases carry the profile's strongest
+# evidence and render as full cards with one result line; everything else folds
+# into a per-track text index under a <details>. A wall of 31 equal-weight cards
+# made the flagship indistinguishable from the tail, and 31 covers plus ~230
+# shields badges is a slow page that nobody scans. The order here is the order a
+# recruiter should meet the work: flagship, SQL, experiments, product, breadth.
+FEATURED_SLUGS = (
+    "volta",
+    "sql",
+    "ab",
+    "product-ab-funnel",
+    "supabase",
+    "oss-catalog",
+)
+FEATURED_LIMIT = len(FEATURED_SLUGS)
+FEATURED_RESULT_CHARS = 170
+INDEX_RESULT_CHARS = 190
+
+# Authored headline for the Volta appendix, the same numbers the flagship case
+# study defends. Kept out of the registry on purpose: these are the profile's
+# claim about one product, not a field every project has.
+VOLTA_HEADLINE = "+5.72 pp KYC conversion · €208.5K A/B impact · €282K LTV"
+
 
 def fetch_projects_registry(url: str = PROJECTS_REGISTRY_URL, retries: int = 3) -> dict:
     """GET the project registry JSON, retrying transient network failures.
@@ -1021,10 +1064,10 @@ TOOL_BADGE = "https://img.shields.io/badge/{label}-{color}?style=flat-square{log
 TOOL_LOGO = "&logo={slug}&logoColor=white"
 
 
-# Catalogue cards. Every card opens on the site's own cover art —
+# Featured cards. Each opens on the site's own cover art —
 # `public/images/<slug>.svg` in the portfolio repo, a 1200×600 titled diagram —
 # so the README and the portfolio show the same picture of a project. Volta
-# sub-cases have no art of their own and render without a cover; see _volta_card.
+# sub-cases have no art of their own and render in the text index instead.
 #
 # The map is explicit rather than `f"{slug}.svg"` on purpose: a project added to
 # the registry before its cover exists must render without an image, not with an
@@ -1220,18 +1263,24 @@ def _card_badges(record: dict, campaign: str = "featured") -> str:
     return " ".join(badges)
 
 
-def _card_cell(record: dict, cover: str, eyebrow: str, campaign: str = "featured") -> list[str]:
-    """One card cell: cover (optional), eyebrow, title, action badges, stack badges.
+def _card_cell(
+    record: dict,
+    cover: str,
+    eyebrow: str,
+    campaign: str = "featured",
+    result_line: str = "",
+) -> list[str]:
+    """One card cell: cover (optional), eyebrow, title, result, badges, stack.
 
-    Shared by the catalogue and the Volta appendix so the two cannot drift into two
-    card dialects: a project card passes the site cover and the track, a Volta card
-    passes its cream wordmark and the layer it belongs to. ``campaign`` keeps each
-    surface's own UTM bucket (docs/development.md §UTM scheme).
+    Only the featured tier uses this now; the rest of the catalogue is a text
+    index. ``campaign`` keeps the section's UTM bucket (docs/development.md §UTM
+    scheme).
 
-    The card carries no prose — the case study one click away is where the claim
-    and its numbers live, and 54 two-sentence blurbs would be a wall of text. What
-    stays is what a screener scans for: the picture, the group, the name, the
-    buttons, the stack.
+    The card carries exactly one sentence of prose — the registry's own result,
+    truncated — because the reason the profile showed 31 equal cards with no
+    numbers was that nothing on screen said why any of them mattered. A blurb
+    that summarises the project instead of stating its outcome is not rendered:
+    a card without a registry result shows no line at all.
 
     The title is text, not the cream wordmark used as a heading before: a heading a
     screen reader can read beats a branded chip, and the cover above it already
@@ -1260,6 +1309,8 @@ def _card_cell(record: dict, cover: str, eyebrow: str, campaign: str = "featured
         cell.append(f"<sub>{_esc(eyebrow)}</sub>")
     if title:
         cell.append(f"<h3>{_esc(title)}</h3>")
+    if result_line:
+        cell.append(f"<p>{_esc(_clamp_note(result_line, FEATURED_RESULT_CHARS))}</p>")
     badges = _card_badges(record, campaign)
     if badges:
         cell.append(f"<p>{badges}</p>")
@@ -1270,33 +1321,17 @@ def _card_cell(record: dict, cover: str, eyebrow: str, campaign: str = "featured
 
 
 def _project_card(record: dict) -> list[str]:
-    """A catalogue card: the project's site cover, its track as the eyebrow."""
+    """A featured card: site cover, track eyebrow, title, its result sentence."""
     return _card_cell(
         record,
         _cover_url(record),
         TRACK_PLAIN_LABELS.get(_clean_text(record.get("track")), ""),
+        result_line=_result_line(record),
     )
 
 
-def _volta_card(record: dict) -> list[str]:
-    """An appendix card: no cover, layer as the eyebrow, no stack row.
-
-    The neobank has no per-case art — the 23 sub-cases share the flagship's diagram,
-    and the cream wordmark that used to sit in the row repeats the heading at banner
-    size when stretched across a card. So these render without an image: eyebrow,
-    title, repo/star/case-study badges. Same anatomy, minus the picture it cannot
-    honestly supply. ``volta_cases`` also carry no ``tools`` and no ``demo``.
-    """
-    return _card_cell(
-        record,
-        "",
-        LAYER_PLAIN_LABELS.get(_clean_text(record.get("layer")), ""),
-        campaign="volta",
-    )
-
-
-def _cards_table(records: list[dict], card=_project_card) -> list[str]:
-    """Two-column `<table>` of cards, two per row, built by ``card``.
+def _cards_table(records: list[dict]) -> list[str]:
+    """Two-column `<table>` of featured cards, two per row.
 
     Authored as raw HTML rather than a pipe table: a pipe cell cannot hold a
     1200×600 cover, and the reference this follows renders its catalogue the same
@@ -1313,7 +1348,7 @@ def _cards_table(records: list[dict], card=_project_card) -> list[str]:
         pair = records[start : start + 2]
         lines.append("<tr>")
         for record in pair:
-            lines.extend(card(record))
+            lines.extend(_project_card(record))
         if len(pair) == 1:
             lines.append(CARD_CELL_EMPTY)
         lines.append("</tr>")
@@ -1796,20 +1831,162 @@ def build_projects_svg(registry: dict, stars: dict[str, int] | None = None) -> s
     return textwrap.dedent(svg).strip()
 
 
+_MD_ESCAPE_RE = re.compile(r"([\\`*_{}\[\]<>])")
+
+
+def _md_text(value: object) -> str:
+    """Escape markdown control characters in registry prose.
+
+    Titles carry ``&`` and result sentences carry ``<``, ``%`` and ``_``; a raw
+    one collapses a bold run or opens a tag in the rendered README. The backslash
+    escape is the form GitHub's parser honours inside a list item.
+    """
+    return _MD_ESCAPE_RE.sub(r"\\\1", _clean_text(value))
+
+
+def _result_line(record: dict) -> str:
+    """The registry's own result sentence, EN first — never the description.
+
+    A featured card that shows its blurb hides its point. A case whose registry
+    entry has no result renders without a line instead of borrowing a description.
+    """
+    return _pick(record, "result_en", "result")
+
+
+def _split_featured(
+    pairs: list[tuple[str, dict]],
+) -> tuple[list[tuple[str, dict]], list[tuple[str, dict]]]:
+    """Split (track, project) pairs into the curated tier and the tail.
+
+    ``FEATURED_SLUGS`` wins in its authored order. If the registry is missing some
+    of those slugs — a renamed project, a trimmed fixture — the tier is topped up
+    from the display order (most-starred first) so the section never shrinks to a
+    lone card. The tail keeps the display order it was given, so the index stays
+    a leaderboard within each track.
+    """
+    by_slug: dict[str, tuple[str, dict]] = {}
+    tail: list[tuple[str, dict]] = []
+    for pair in pairs:
+        slug = _clean_text(pair[1].get("slug"))
+        if slug and slug in FEATURED_SLUGS and slug not in by_slug:
+            by_slug[slug] = pair
+        else:
+            tail.append(pair)
+
+    featured = [by_slug[slug] for slug in FEATURED_SLUGS if slug in by_slug]
+    missing = len(FEATURED_SLUGS) - len(featured)
+    if missing > 0:
+        featured.extend(tail[:missing])
+        tail = tail[missing:]
+    return featured, tail
+
+
+def _compact_links(record: dict, campaign: str) -> str:
+    """One text link row — code, case study, demo — for the index.
+
+    Replaces the badge row: six shields images per card across 25 taken projects
+    is ~150 network requests for links a reader clicks once. The case study and
+    demo are site URLs, so they keep the section's UTM bucket.
+    """
+    slug = record.get("slug")
+    parts: list[str] = []
+    github = "" if record.get("private") else _clean_text(record.get("github"))
+    if github:
+        parts.append(f"[Code]({github})")
+    href = _clean_text(record.get("href"))
+    if href:
+        parts.append(f"[Case study]({_utm(href, campaign, slug)})")
+    demo = _demo_url(record)
+    if demo:
+        parts.append(f"[Demo]({_utm(demo, campaign, slug)})")
+    return " · ".join(parts)
+
+
+def _compact_entry(record: dict, campaign: str, *, with_result: bool = True) -> str:
+    """One markdown list item: ``**Title** — result · code · case study``.
+
+    The result is the registry's, so the index and ``llms.txt`` state the same
+    fact in the same language. A trailing period is dropped because the line
+    continues into links.
+    """
+    title = _pick(record, "title_en", "title")
+    if not title:
+        return ""
+    line = f"- **{_md_text(title)}**"
+    result = _result_line(record) if with_result else ""
+    result = result.strip().rstrip(".")
+    if result and result.lower() != title.lower():
+        line += f" — {_md_text(_clamp_note(result, INDEX_RESULT_CHARS))}"
+    links = _compact_links(record, campaign)
+    if links:
+        line += f" · {links}"
+    return line
+
+
+def _tail_grids(pairs: list[tuple[str, dict]]) -> list[str]:
+    """One card grid per track, so every table reads like Selected work.
+
+    The category is the grouping, not a column: each track gets its own heading
+    and its own two-column card table, built by the same ``_project_card`` as the
+    featured tier. A single grid would need track eyebrows alone to carry the
+    grouping a reader scans for.
+    """
+    lines: list[str] = []
+    for track in TRACK_ORDER:
+        group = [project for pair_track, project in pairs if pair_track == track]
+        if not group:
+            continue
+        lines.append(f"**{TRACK_PLAIN_LABELS[track]} ({len(group)} more)**")
+        lines.append("")
+        lines.extend(_cards_table(group))
+        lines.append("")
+    return lines
+
+
+def _compact_volta_index(cases: list[dict]) -> list[str]:
+    """Layer-grouped text index of the 23 Volta sub-cases.
+
+    Same order the cards used: depth, not stars. Each line keeps the case-study
+    link (the evidence) and the repo (the code); descriptions stay in the case.
+    """
+    groups: list[tuple[str, list[dict]]] = []
+    for layer, label in LAYER_PLAIN_LABELS.items():
+        group = [case for case in cases if _clean_text(case.get("layer")) == layer]
+        if group:
+            groups.append((label, group))
+    # A case with no layer (or one this build does not know) must still render:
+    # dropping it would make the appendix disagree with the stated case count.
+    unlayered = [case for case in cases if _clean_text(case.get("layer")) not in LAYER_PLAIN_LABELS]
+    if unlayered:
+        groups.append(("Cases", unlayered))
+
+    lines: list[str] = []
+    for label, group in groups:
+        lines.append(f"**{label} ({len(group)})**")
+        lines.append("")
+        lines.extend(entry for entry in (_compact_entry(c, "volta") for c in group) if entry)
+        lines.append("")
+    return lines
+
+
 def build_projects_block(registry: dict, stars: dict[str, int] | None = None) -> str:
     """Render the marker-inner markdown for the 'All Projects' section.
 
     Two registry shapes are accepted: a single ``projects`` array whose entries
     carry a ``track`` field (the frozen site contract), and one list per track
-    keyed by name. ``stars`` (``extract_repo_stars``) decides the card order —
-    most-starred first, ties keeping track order — while the track stays the
-    card's eyebrow. Without star counts the track order renders instead. Every
-    project is one card in a two-column grid — cover, track, title, blurb, links,
-    stack — so the catalogue reads top to bottom as one scannable board. The
-    ``volta_cases`` list folds into a collapsible block below, still ordered by
+    keyed by name. ``stars`` (``extract_repo_stars``) decides the order of the
+    text index — most-starred first, ties keeping track order.
+
+    The section is tiered. ``FEATURED_SLUGS`` render as full cards in a two-column
+    grid, each with exactly one result line: the picture, the name, the number,
+    then the links and the stack. Every other project collapses into a track
+    grouped text index under a ``<details>`` — title, result, links — which is the
+    same one-sentence-per-project layer ``llms.txt`` publishes to machines. The
+    ``volta_cases`` list folds into a second collapsible index, still ordered by
     depth: those are one product's layers, not competing repos.
     """
-    projects = [project for _, project in _projects_in_display_order(registry, stars)]
+    pairs = _projects_in_display_order(registry, stars)
+    featured, tail = _split_featured(pairs)
     counts = _track_counts(registry)
     total = sum(counts.values())
     track_total = sum(1 for count in counts.values() if count > 0)
@@ -1826,22 +2003,39 @@ def build_projects_block(registry: dict, stars: dict[str, int] | None = None) ->
     lines.append("")
     lines.append(_portfolio_summary(registry))
     lines.append("")
-    lines.extend(_cards_table(projects))
+
+    if featured:
+        lines.append(
+            "**Selected work** — the cases that carry the strongest evidence, one result each:"
+        )
+        lines.append("")
+        lines.extend(_cards_table([project for _, project in featured]))
+
+    if tail:
+        while lines and lines[-1] == "":
+            lines.pop()
+        lines.append("")
+        lines.append("<details>")
+        lines.append(f"<summary><b>📚 The other {len(tail)} projects</b></summary>")
+        lines.append("")
+        # One card grid per track: the category is the grouping, so it is the
+        # heading above a table shaped exactly like Selected work. The block
+        # stays collapsed because 25 more cards above Activity is length nobody
+        # scrolls before deciding whether to keep reading.
+        lines.extend(_tail_grids(tail))
+        lines.append("</details>")
 
     if volta:
         while lines and lines[-1] == "":
             lines.pop()
         lines.append("")
         lines.append("<details>")
-        lines.append(f"<summary><b>🏦 Volta Neobank — {len(volta)} case studies</b></summary>")
+        lines.append(
+            f"<summary><b>🏦 Volta Neobank — {len(volta)} case studies · "
+            f"{VOLTA_HEADLINE}</b></summary>"
+        )
         lines.append("")
-        # Same card as the catalogue, one level down: the neobank's sub-cases are
-        # where the method is applied end to end, so they earn the same anatomy —
-        # layer, title, repo/star/case-study badges, no cover. They stay collapsed
-        # only because 23 more rows above the Activity section is length nobody
-        # scrolls before deciding whether to keep reading.
-        lines.extend(_cards_table(volta, _volta_card))
-        lines.append("")
+        lines.extend(_compact_volta_index(volta))
         lines.append("</details>")
 
     return "\n".join(lines).rstrip("\n") + "\n"

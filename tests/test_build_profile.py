@@ -682,11 +682,10 @@ def _registry(*, projects=(), volta_cases=()):
     return {"projects": list(projects), "volta_cases": list(volta_cases)}
 
 
-def _cards(block):
-    """The project cards of the visible catalogue, in render order."""
-    top = block.partition("<details>")[0]
+def _cells(text):
+    """Project cards in one grid, in render order; the padding cell is skipped."""
     cards = []
-    for chunk in top.split(_CARD_CELL_OPEN)[1:]:
+    for chunk in text.split(_CARD_CELL_OPEN)[1:]:
         cell = chunk.split("</td>", 1)[0]
         # The padding cell keeps the grid square and holds no project.
         if cell.strip():
@@ -694,18 +693,28 @@ def _cards(block):
     return cards
 
 
+def _cards(block):
+    """The featured cards, i.e. the visible grid before the first `<details>`."""
+    return _cells(block.partition("<details>")[0])
+
+
+def _tail_cards(block):
+    """Cards of the collapsed tail, across every per-track grid."""
+    _, _, rest = block.partition("<details>")
+    return _cells(rest.partition("</details>")[0])
+
+
 def _card_for(block, title):
     return next(card for card in _cards(block) if title in card)
 
 
-def _volta_cards(block):
-    """The appendix cards, i.e. every card after the `<details>` marker."""
-    _, _, appendix = block.partition("<details>")
-    return _cards(appendix)
+def _appendix(block):
+    """The Volta text index: everything after its <summary>."""
+    return block.partition("🏦 Volta Neobank")[2]
 
 
-def _volta_card_for(block, title):
-    return next(card for card in _volta_cards(block) if title in card)
+def _appendix_line(block, needle):
+    return next(line for line in _appendix(block).splitlines() if needle in line)
 
 
 def test_build_projects_block_lists_every_project_in_track_order():
@@ -857,7 +866,9 @@ def test_volta_appendix_tags_site_links_with_its_own_campaign():
         _registry(volta_cases=[_case("Funnel", href=href, slug="funnel")])
     )
     tagged = bp._utm(href, "volta", "funnel")
-    assert bp._esc(tagged) in block
+    # The appendix is markdown now, so the URL keeps its raw ampersands inside a
+    # link destination; the campaign bucket is what this test guards.
+    assert tagged in block
     assert "utm_campaign=volta" in tagged
     assert "utm_campaign=featured" not in block
 
@@ -915,23 +926,37 @@ def test_build_projects_block_private_with_repo_omits_dead_repo_link():
     assert "img.shields.io/badge/repo-private" in block
 
 
-def test_build_projects_block_volta_details():
+def test_clamp_note_stops_at_a_clause_and_never_mid_word():
+    """A truncated quotation must not end "…by simulati…"."""
+    text = (
+        "CUPED cuts variance 17.7% and the delta method finds a lift at p < 0.0001; "
+        "all 18 modules calibrated by simulation"
+    )
+    clamped = bp._clamp_note(text, 80)
+    assert clamped.endswith(";")
+    assert "simulati" not in clamped
+    # Short text is returned untouched: the helper never adds an ellipsis to fit.
+    assert bp._clamp_note("short result", 80) == "short result"
+
+
+def test_build_projects_block_volta_index_links_code_and_case_study():
     github = "https://github.com/NikitaBoyarkin/volta"
     block = bp.build_projects_block(
         _registry(
             volta_cases=[
-                _case("Volta One", github=github),
-                _case("Volta Two", github=None),
+                _case("Volta One", github=github, href="https://example.test/v1"),
+                _case("Volta Two", github=None, href="https://example.test/v2"),
             ]
         )
     )
     assert "<details>" in block
     assert "2 case studies" in block
-    one = _volta_card_for(block, "Volta One")
-    two = _volta_card_for(block, "Volta Two")
-    assert f'href="{github}"' in one
-    assert "img.shields.io/badge/Repo-" in one
-    assert "img.shields.io/badge/Repo-" not in two  # null github → no repo badge
+    one = _appendix_line(block, "**Volta One**")
+    two = _appendix_line(block, "**Volta Two**")
+    assert f"[Code]({github})" in one
+    assert "[Case study](https://example.test/v1" in one
+    assert "[Code]" not in two  # null github → no dead link
+    assert "[Case study](https://example.test/v2" in two
 
 
 def test_build_projects_block_no_volta_omits_details():
@@ -1319,26 +1344,54 @@ def test_build_projects_block_emits_balanced_card_html():
     audit.feed(block)
     assert audit.errors == []
     assert audit.stack == [], "every opened element must be closed"
-    # Three cards in two rows, the second padded to stay a grid; then the single
-    # Volta case in its own padded row of the appendix table.
-    assert audit.rows == [2, 2, 2]
+    # Three featured cards in two rows, the second padded to stay a grid. The
+    # Volta appendix is a text list now, so it contributes no rows.
+    assert audit.rows == [2, 2]
     assert len(_cards(block)) == 3
-    assert len(_volta_cards(block)) == 1
+    assert "1 case studies" in _appendix(block)
 
 
-def test_build_projects_block_summary_count_matches_the_cards():
-    """The headline count, projects.svg and the grid must be one number."""
-    reg = _registry(
-        projects=[
-            _project("A", "experiments"),
-            _project("B", "analytics"),
-            _project("C", "analytics"),
-            _project("D", "engineering"),
-        ]
-    )
+def test_build_projects_block_summary_count_covers_both_tiers():
+    """The headline count is featured cards + tail cards, not just one tier."""
+    reg = _registry(projects=[_project(f"P{i}", "analytics") for i in range(9)])
     block = bp.build_projects_block(reg)
-    assert f"**{len(_cards(block))} projects**" in block
-    assert sum(bp._track_counts(reg).values()) == len(_cards(block))
+    assert len(_cards(block)) == bp.FEATURED_LIMIT
+    assert len(_tail_cards(block)) == 3
+    assert f"**{len(_cards(block)) + len(_tail_cards(block))} projects**" in block
+    assert sum(bp._track_counts(reg).values()) == len(_cards(block)) + len(_tail_cards(block))
+
+
+def test_tail_projects_render_one_card_grid_per_track():
+    """Every category is its own card table, shaped exactly like Selected work."""
+    block = bp.build_projects_block(
+        _registry(
+            projects=[
+                _project(f"E{i}", "experiments", result=f"experiment {i}", tools=["Python"])
+                for i in range(7)
+            ]
+            + [
+                _project("A0", "analytics", result="analytics result", tools=["SQL"]),
+                _project("A1", "analytics", result="analytics result 2", tools=["SQL"]),
+            ]
+        )
+    )
+    tail = block.partition("<details>")[2].partition("</details>")[0]
+    assert "**Experiments (1 more)**" in tail
+    assert "**Analytics (2 more)**" in tail
+    assert tail.count("<table>") == 2, "one grid per category"
+    assert len(_cells(tail)) == 3
+    assert "<h3>E6</h3>" in tail and "experiment 6" in tail
+    assert "img.shields.io/badge/Python-3776AB" in tail
+    assert "<h3>E0</h3>" not in tail, "a featured project must not repeat"
+
+
+def test_every_project_appears_exactly_once_in_the_section():
+    """Tiering moves projects between surfaces; it must never drop one."""
+    reg = _registry(projects=[_project(f"P{i}", "analytics") for i in range(9)])
+    block = bp.build_projects_block(reg)
+    for i in range(9):
+        seen = block.count(f"<h3>P{i}</h3>")
+        assert seen == 1, f"P{i} appears {seen} times"
 
 
 def test_build_projects_block_without_projects_renders_no_table():
@@ -1395,7 +1448,7 @@ def test_build_projects_block_numbers_nothing():
         )
     )
     assert len(_cards(block)) == 2
-    assert len(_volta_cards(block)) == 2
+    assert "🏦 Volta Neobank — 2 case studies" in block
     assert not any(re.match(r"^\d+\. ", line) for line in block.splitlines())
 
 
@@ -1432,11 +1485,12 @@ def test_demo_url_makes_a_site_demo_absolute():
     assert bp._demo_url({}) == ""
 
 
-def test_build_projects_block_card_has_no_prose():
-    """A card is a directory entry: picture, track, title, buttons, stack.
+def test_featured_card_carries_its_result_but_not_its_blurb():
+    """A featured card carries exactly one sentence: the registry's result.
 
-    31 two-sentence blurbs turned the catalogue into a wall of text, so the
-    description and the result sentence stay on the case study.
+    31 result lines above the fold would rebuild the wall the tiers removed, so
+    only the selected cases carry prose, and it is the outcome the case study
+    defends — never the description, which summarises instead of stating a result.
     """
     block = bp.build_projects_block(
         _registry(
@@ -1451,61 +1505,62 @@ def test_build_projects_block_card_has_no_prose():
         )
     )
     card = _card_for(block, "Demo")
+    assert "41.2%" in card
     assert "16,891 synthetic sales calls" not in card
-    assert "41.2%" not in card
     assert "<h3>Demo</h3>" in card
 
 
-def test_build_projects_block_volta_cards_drop_the_blurb():
-    """A case card is eyebrow + title + badges; the finding lives in the case study."""
+def test_build_projects_block_volta_index_carries_the_result_not_the_blurb():
+    """The appendix keeps the evidence: one result line per sub-case, not a blurb."""
     case = _case(
         "V",
         description="Travelers lose €0.45 per €100 of FX volume.",
-        result="Travelers lose €0.45 per €100 of FX volume; break-even needs 0.55%.",
+        result="Travelers need 0.55% to break even.",
         github="https://github.com/NikitaBoyarkin/case-v",
         href="https://example.test/volta/v/",
     )
     block = bp.build_projects_block(_registry(volta_cases=[case]))
-    card = _volta_cards(block)[0]
-    assert "Travelers lose" not in card
-    assert "0.55%" not in card
-    assert "img.shields.io/badge/Repo-case--v-0f2a2b" in card
-    assert "img.shields.io/badge/Case_study-fe4e02" in card
+    line = _appendix_line(block, "**V**")
+    assert "Travelers need 0.55% to break even" in line
+    assert "Travelers lose" not in block
+    assert f"[Code]({case['github']})" in line
+    assert "[Case study](https://example.test/volta/v/" in line
 
 
-def test_build_projects_block_volta_card_carries_its_layer():
-    """The 23 sub-cases are depth-ordered, so the card names the layer it sits in."""
+def test_build_projects_block_volta_index_groups_by_layer():
+    """The 23 sub-cases are depth-ordered, so the index keeps the layer headings."""
     core = _case("Volta — Funnel Analysis", href="https://example.test/volta/funnel/")
     core["layer"] = "core"
     causal = _case("Volta — Causal KYC", href="https://example.test/volta/causal/")
     causal["layer"] = "causal"
     block = bp.build_projects_block(_registry(volta_cases=[core, causal]))
-    assert "<sub>Core</sub>" in block
-    assert "<sub>Causal</sub>" in block
-    # No cover: the neobank has no per-case art, so a card must not fake one.
-    assert "<img" not in _volta_cards(block)[0].split("<p>")[0]
+    assert "**Core (1)**" in block
+    assert "**Causal (1)**" in block
+    # No cover: the neobank has no per-case art, so the appendix must not fake one.
+    assert "<img" not in _appendix(block)
 
 
-def test_build_projects_block_volta_card_escapes_its_title():
-    # Titles carry "&" (Retention & Cohorts); a raw one opens a tag.
+def test_build_projects_block_volta_index_escapes_its_title():
+    # Titles carry "&" (Retention & Cohorts) and "<" in results; raw markdown
+    # control characters would collapse the bold run.
     case = _case("Volta — Retention & Cohorts", href="https://example.test/r/")
     case["layer"] = "core"
     block = bp.build_projects_block(_registry(volta_cases=[case]))
-    assert "<h3>Volta — Retention &amp; Cohorts</h3>" in block
+    assert "**Volta — Retention & Cohorts**" in block
 
 
-def test_build_projects_block_renders_an_html_card_table():
-    """Two cards per row in a raw <table>: a pipe cell cannot hold a cover."""
+def test_build_projects_block_renders_one_card_table_and_collapsed_indexes():
+    """The featured grid is the only <table>; everything else is a details list."""
     block = bp.build_projects_block(
         _registry(
             projects=[_project("A", "experiments"), _project("B", "analytics")],
             volta_cases=[_case("V"), _case("W")],
         )
     )
-    # One table for the catalogue, one for the Volta appendix.
-    assert block.count("<table>") == 2 and block.count("</table>") == 2
-    assert block.count("<tr>") == 2
-    assert block.count(bp.CARD_CELL_OPEN) == 4
+    assert block.count("<table>") == 1 and block.count("</table>") == 1
+    assert block.count("<tr>") == 1
+    assert block.count(bp.CARD_CELL_OPEN) == 2
+    assert block.count("<details>") == 1  # Volta only: two projects fit the tier
     # A pipe row would mean a half-migrated section that renders as text.
     assert not any(line.startswith("|") for line in block.splitlines())
 

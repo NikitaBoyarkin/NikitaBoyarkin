@@ -104,12 +104,24 @@ baselines, empty bars/tiles), `GHOST_OP` (the `Other` language slice) — never
 new hex values, so the rendered cards stay exactly 3 colors. One deliberate
 exception is semantic and kept: GitHub linguist colors in `top-languages.svg`.
 
-## All Projects cards
+## All Projects — tiered catalogue
 
-The catalogue is one raw-HTML `<table>`: two `<td width="50%" valign="top">` cards
-per row, in registry track order (`experiments → analytics → product →
-engineering`), padded with an empty cell when the count is odd so the last row does
-not stretch to full width.
+The section is tiered. 31 equal-weight cards made the flagship indistinguishable
+from the tail and put ~350 shields badges on one screen, so `FEATURED_SLUGS` (six
+curated cases, in authored order) render as full cards and everything else
+collapses into a track-grouped text index. The section still carries every
+project: `featured cards + index entries == registry count`, bound by
+`test_every_project_appears_exactly_once_in_the_section`, and the `**N projects**`
+claim is still audited against `llms.txt`.
+
+If a registry is missing some `FEATURED_SLUGS` (a renamed project, a test
+fixture), the tier is topped up from the display order so the grid never shrinks
+to a lone card.
+
+### Featured cards
+
+One raw-HTML `<table>`: two `<td width="50%" valign="top">` cards per row, padded
+with an empty cell when the count is odd so the last row does not stretch.
 
 A card is assembled from the registry alone, in this order:
 
@@ -118,27 +130,56 @@ A card is assembled from the registry alone, in this order:
 | cover | `COVER_BY_SLUG` → `<site>/images/<file>`, linked to the case study | the site's own 1200×600 diagram, so the profile and the portfolio show the same picture of a project; a slug with no registered cover renders without an image instead of an `<img>` that 404s |
 | eyebrow | `track` via `TRACK_PLAIN_LABELS` | a card stays readable out of context — quoted, screenshotted, in a search result |
 | title | `title_en`, else `title` | text, not the cream wordmark image the catalogue used before: a heading a screen reader can read beats a branded chip, and the cover above it already carries the brand |
+| result | `result_en`, else `result`, clamped at a clause boundary (`_clamp_note`) | one sentence per selected case: the outcome the case study defends. A card whose registry entry has no result renders no line — it never borrows the description |
 | action badges | repo · **live star count** · demo · case study | raw `<a>`/`<img>`, because GitHub does not run the markdown parser inside a table cell; the star counter is shields' live endpoint, so it needs no rebuild; `flat-square` and a label-less counter keep all four on one line at half-column width; a private repo is not linked (its URL 404s) and gets a `repo-private` badge instead |
 | stack badges | `tools`, capped at `TOOL_LIMIT` | flat-square brand badges, one row |
 
-The card carries **no prose**: the case study one click away is where the claim and
-its numbers live, and 31 two-sentence blurbs turned the catalogue into a wall of
-text. Covers, track labels, titles and stacks all come from `public/projects.json`;
-nothing on a card is authored by hand.
+The description is never rendered. Six result lines are evidence; 31 of them would
+rebuild the wall this layout removed. Covers, track labels, titles, results and
+stacks all come from `public/projects.json`; nothing on a card is authored by hand.
+
+### The tail grids
+
+```markdown
+<details>
+<summary><b>📚 The other 25 projects</b></summary>
+
+**Experiments (4 more)**
+
+<table>  … the same <td> card as Selected work …  </table>
+
+**Analytics (13 more)**
+…
+</details>
+```
+
+**One card grid per track** — the category is the grouping, so it is the heading
+above a table shaped exactly like Selected work (`_project_card`): cover, track
+eyebrow, title, result, action badges, stack. A single grid would leave the track
+eyebrow alone to carry a grouping a reader scans for; a text table would be a
+different visual language from the tier above it.
+
+Cost, measured: the tail reinstates the shields badges — **281** badge
+occurrences and **~81 KB** README, against **93 / 47.5 KB** when the tail was a
+text table. That is a deliberate owner decision (every table must look like
+Selected work), so do not "optimise" it back to a text table without asking.
+`_tail_grids` pads an odd group with an empty cell, so each track's last row
+stays a two-column row.
+
+The Volta appendix stays a text list: its 23 sub-cases have no cover and no stack,
+so the same card would be two thirds empty.
 
 ### Volta Neobank appendix
 
-The 23 sub-cases use the same card, one level down, inside a collapsed `<details>`:
-same `<table>` grid, same badges, no stack row (the registry gives them no `tools`
-or `demo`) and **no cover** — the neobank has no per-case art, and the cream
-wordmark that used to sit in the row repeats the heading at banner size once
-stretched across a card. The eyebrow is the **layer** the case belongs to
-(`core → extended → market jobs → RAT v2 → causal`), so a reader knows how far from
-the product argument a case sits. Their case-study links keep the `volta` UTM
-campaign rather than `featured`, so the appendix stays separable in PostHog.
+The 23 sub-cases are a text index too, one `<details>` lower: grouped by the
+**layer** the case belongs to (`core → extended → market jobs → RAT v2 → causal`),
+one line each with its result, then the code and case-study links. Their links
+keep the `volta` UTM campaign rather than `featured`, so the appendix stays
+separable in PostHog. The `<summary>` carries the flagship headline
+(`VOLTA_HEADLINE`) so a collapsed section still states the outcome.
 
-They stay inside `<details>`: 23 more rows above the Activity section is length
-nobody scrolls before deciding whether to keep reading.
+Keeping the grid here would have cost ~69 badge requests under a fold nobody
+opens twice.
 
 ## UTM scheme
 
@@ -153,8 +194,8 @@ All outbound section links use one scheme:
 
 | Section | Links it covers |
 |---|---|
-| `header` | Portfolio / Links plates and the KYC A/B line at the top |
-| `featured` | the two-column card catalogue under **All Projects** (31 cards) |
+| `header` | Portfolio / Links plates, the intro's "Start here" links and the KYC A/B line at the top |
+| `featured` | the six featured cards and the text index under **All Projects** |
 | `volta` | the collapsed Volta appendix (23 sub-cases) |
 | `notes` | the RSS-generated "Recent notes" list — scheme applied by the `template` input in `update-notes.yml` |
 | `building` | the "Currently building" line |
