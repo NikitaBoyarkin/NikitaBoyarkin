@@ -391,7 +391,7 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 ### ⚡ Activity
 
 <!-- LAST-REFRESHED:START -->
-_Last refreshed: 2026-12-03 03:53 UTC · 97 contributions in the last 7 days_
+_Last refreshed: 2026-12-04 05:17 UTC · 98 contributions in the last 7 days_
 <!-- LAST-REFRESHED:END -->
 
 <details>
