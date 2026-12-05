@@ -175,24 +175,6 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://nikitaboyarkin.github.io/projects/ml/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=ml"><img src="https://nikitaboyarkin.github.io/images/ml.svg" width="100%" alt="ML Fundamentals — scikit-learn Pipeline" /></a>
-<sub>Analytics</sub>
-<h3>ML Fundamentals — scikit-learn Pipeline</h3>
-<p>A split reproducible without a seed (Train (8, 5), Test (2, 5)), four synthetic datasets and 21 tests (7 + 9 + 5) that keep the pipeline runnable</p>
-<p><a href="https://github.com/NikitaBoyarkin/ml"><img src="https://img.shields.io/badge/Repo-ml-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: ml" /></a> <a href="https://github.com/NikitaBoyarkin/ml"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/ml?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/ml" /></a> <a href="https://nikitaboyarkin.github.io/demos/ml/index.html?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=ml"><img src="https://img.shields.io/badge/Demo-0f2a2b?style=flat-square&amp;logo=github" alt="Live demo" /></a> <a href="https://nikitaboyarkin.github.io/projects/ml/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=ml"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
-<p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&amp;logo=scikitlearn&amp;logoColor=white" alt="scikit-learn" /> <img src="https://img.shields.io/badge/pandas-150458?style=flat-square&amp;logo=pandas&amp;logoColor=white" alt="pandas" /> <img src="https://img.shields.io/badge/matplotlib-11557C?style=flat-square&amp;logo=matplotlib&amp;logoColor=white" alt="matplotlib" /></p>
-</td>
-<td width="50%" valign="top">
-<a href="https://nikitaboyarkin.github.io/projects/churn/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=churn"><img src="https://nikitaboyarkin.github.io/images/churn.svg" width="100%" alt="Churn Prediction — Leakage-Free Retention Model" /></a>
-<sub>Analytics</sub>
-<h3>Churn Prediction — Leakage-Free Retention Model</h3>
-<p>The top 10% riskiest catches 54.4% of churners at 5.44x lift, but only 1.75x on the at-risk subgroup: 69.7% of the cohort is a near-guaranteed negative by construction.</p>
-<p><a href="https://github.com/NikitaBoyarkin/churn-prediction"><img src="https://img.shields.io/badge/Repo-churn--prediction-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: churn-prediction" /></a> <a href="https://github.com/NikitaBoyarkin/churn-prediction"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/churn-prediction?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/churn-prediction" /></a> <a href="https://nikitaboyarkin.github.io/demos/churn/index.html?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=churn"><img src="https://img.shields.io/badge/Demo-0f2a2b?style=flat-square&amp;logo=github" alt="Live demo" /></a> <a href="https://nikitaboyarkin.github.io/projects/churn/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=churn"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
-<p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/LightGBM-F7931E?style=flat-square&amp;logo=scikitlearn&amp;logoColor=white" alt="LightGBM" /> <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&amp;logo=scikitlearn&amp;logoColor=white" alt="scikit-learn" /> <img src="https://img.shields.io/badge/pandas_%2F_NumPy-150458?style=flat-square&amp;logo=pandas&amp;logoColor=white" alt="pandas / NumPy" /></p>
-</td>
-</tr>
-<tr>
-<td width="50%" valign="top">
 <a href="https://nikitaboyarkin.github.io/projects/delivery/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=delivery"><img src="https://nikitaboyarkin.github.io/images/delivery.svg" width="100%" alt="Delivery Control Tower" /></a>
 <sub>Analytics</sub>
 <h3>Delivery Control Tower</h3>
@@ -201,12 +183,30 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 <p><img src="https://img.shields.io/badge/python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="python" /> <img src="https://img.shields.io/badge/sql-4169E1?style=flat-square&amp;logo=postgresql&amp;logoColor=white" alt="sql" /> <img src="https://img.shields.io/badge/duckdb-FFF000?style=flat-square&amp;logo=duckdb&amp;logoColor=white" alt="duckdb" /> <img src="https://img.shields.io/badge/superset-20A6C9?style=flat-square&amp;logo=apachesuperset&amp;logoColor=white" alt="superset" /></p>
 </td>
 <td width="50%" valign="top">
+<a href="https://nikitaboyarkin.github.io/projects/ml/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=ml"><img src="https://nikitaboyarkin.github.io/images/ml.svg" width="100%" alt="ML Fundamentals — scikit-learn Pipeline" /></a>
+<sub>Analytics</sub>
+<h3>ML Fundamentals — scikit-learn Pipeline</h3>
+<p>A split reproducible without a seed (Train (8, 5), Test (2, 5)), four synthetic datasets and 21 tests (7 + 9 + 5) that keep the pipeline runnable</p>
+<p><a href="https://github.com/NikitaBoyarkin/ml"><img src="https://img.shields.io/badge/Repo-ml-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: ml" /></a> <a href="https://github.com/NikitaBoyarkin/ml"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/ml?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/ml" /></a> <a href="https://nikitaboyarkin.github.io/demos/ml/index.html?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=ml"><img src="https://img.shields.io/badge/Demo-0f2a2b?style=flat-square&amp;logo=github" alt="Live demo" /></a> <a href="https://nikitaboyarkin.github.io/projects/ml/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=ml"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
+<p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&amp;logo=scikitlearn&amp;logoColor=white" alt="scikit-learn" /> <img src="https://img.shields.io/badge/pandas-150458?style=flat-square&amp;logo=pandas&amp;logoColor=white" alt="pandas" /> <img src="https://img.shields.io/badge/matplotlib-11557C?style=flat-square&amp;logo=matplotlib&amp;logoColor=white" alt="matplotlib" /></p>
+</td>
+</tr>
+<tr>
+<td width="50%" valign="top">
 <a href="https://nikitaboyarkin.github.io/projects/promo/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=promo"><img src="https://nikitaboyarkin.github.io/images/promo.svg" width="100%" alt="Promo Margin Lab — what a promo rouble actually earns" /></a>
 <sub>Analytics</sub>
 <h3>Promo Margin Lab — what a promo rouble actually earns</h3>
 <p>Promo returns +68.5 m RUB of revenue and −24.4 m RUB of profit; 97.9% of waves lose money at a breakeven depth of 1.0–19.5% against 25.4% actual, and on one budget the…</p>
 <p><a href="https://github.com/NikitaBoyarkin/promo-margin-lab"><img src="https://img.shields.io/badge/Repo-promo--margin--lab-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: promo-margin-lab" /></a> <a href="https://github.com/NikitaBoyarkin/promo-margin-lab"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/promo-margin-lab?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/promo-margin-lab" /></a> <a href="https://nikitaboyarkin.github.io/demos/promo/index.html?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=promo"><img src="https://img.shields.io/badge/Demo-0f2a2b?style=flat-square&amp;logo=github" alt="Live demo" /></a> <a href="https://nikitaboyarkin.github.io/projects/promo/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=promo"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
 <p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/pandas-150458?style=flat-square&amp;logo=pandas&amp;logoColor=white" alt="pandas" /> <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&amp;logo=scikitlearn&amp;logoColor=white" alt="scikit-learn" /> <img src="https://img.shields.io/badge/PySpark-E25A1C?style=flat-square&amp;logo=apachespark&amp;logoColor=white" alt="PySpark" /></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://nikitaboyarkin.github.io/projects/churn/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=churn"><img src="https://nikitaboyarkin.github.io/images/churn.svg" width="100%" alt="Churn Prediction — Leakage-Free Retention Model" /></a>
+<sub>Analytics</sub>
+<h3>Churn Prediction — Leakage-Free Retention Model</h3>
+<p>The top 10% riskiest catches 54.4% of churners at 5.44x lift, but only 1.75x on the at-risk subgroup: 69.7% of the cohort is a near-guaranteed negative by construction.</p>
+<p><a href="https://github.com/NikitaBoyarkin/churn-prediction"><img src="https://img.shields.io/badge/Repo-churn--prediction-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: churn-prediction" /></a> <a href="https://github.com/NikitaBoyarkin/churn-prediction"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/churn-prediction?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/churn-prediction" /></a> <a href="https://nikitaboyarkin.github.io/demos/churn/index.html?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=churn"><img src="https://img.shields.io/badge/Demo-0f2a2b?style=flat-square&amp;logo=github" alt="Live demo" /></a> <a href="https://nikitaboyarkin.github.io/projects/churn/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=churn"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
+<p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/LightGBM-F7931E?style=flat-square&amp;logo=scikitlearn&amp;logoColor=white" alt="LightGBM" /> <img src="https://img.shields.io/badge/scikit--learn-F7931E?style=flat-square&amp;logo=scikitlearn&amp;logoColor=white" alt="scikit-learn" /> <img src="https://img.shields.io/badge/pandas_%2F_NumPy-150458?style=flat-square&amp;logo=pandas&amp;logoColor=white" alt="pandas / NumPy" /></p>
 </td>
 </tr>
 <tr>
@@ -322,20 +322,20 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 </tr>
 <tr>
 <td width="50%" valign="top">
-<a href="https://nikitaboyarkin.github.io/projects/clickhouse/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=clickhouse"><img src="https://nikitaboyarkin.github.io/images/clickhouse.svg" width="100%" alt="ClickHouse — ten SQL cases on 50M rows" /></a>
-<sub>Engineering</sub>
-<h3>ClickHouse — ten SQL cases on 50M rows</h3>
-<p>The snapshot and seven DuckDB twins agree, slow and fast SQL are pinned as identical by a test, and the projection clears the ≥10× speed-up threshold the suite asserts…</p>
-<p><a href="https://github.com/NikitaBoyarkin/clickhouse-analytics"><img src="https://img.shields.io/badge/Repo-clickhouse--analytics-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: clickhouse-analytics" /></a> <a href="https://github.com/NikitaBoyarkin/clickhouse-analytics"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/clickhouse-analytics?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/clickhouse-analytics" /></a> <a href="https://nikitaboyarkin.github.io/projects/clickhouse/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=clickhouse"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
-<p><img src="https://img.shields.io/badge/ClickHouse-6E7681?style=flat-square" alt="ClickHouse" /> <img src="https://img.shields.io/badge/DuckDB-FFF000?style=flat-square&amp;logo=duckdb&amp;logoColor=white" alt="DuckDB" /> <img src="https://img.shields.io/badge/SQL-4169E1?style=flat-square&amp;logo=postgresql&amp;logoColor=white" alt="SQL" /> <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /></p>
-</td>
-<td width="50%" valign="top">
 <a href="https://nikitaboyarkin.github.io/projects/mm-program-page/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=mm_program_page"><img src="https://nikitaboyarkin.github.io/images/mm-program-page.svg" width="100%" alt="Matemarketing 2026 Programme — a static replica" /></a>
 <sub>Engineering</sub>
 <h3>Matemarketing 2026 Programme — a static replica</h3>
 <p>The grid matches the original to the pixel: 99 px time column, 420 px hall column, 391 px card, 550 px row, grid top at y = 414; tests catch data and layout drift</p>
 <p><a href="https://github.com/NikitaBoyarkin/mm-program-page"><img src="https://img.shields.io/badge/Repo-mm--program--page-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: mm-program-page" /></a> <a href="https://github.com/NikitaBoyarkin/mm-program-page"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/mm-program-page?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/mm-program-page" /></a> <a href="https://nikitaboyarkin.github.io/mm-program-page/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=mm_program_page"><img src="https://img.shields.io/badge/Demo-0f2a2b?style=flat-square&amp;logo=github" alt="Live demo" /></a> <a href="https://nikitaboyarkin.github.io/projects/mm-program-page/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=mm_program_page"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
 <p><img src="https://img.shields.io/badge/HTML-6E7681?style=flat-square" alt="HTML" /> <img src="https://img.shields.io/badge/CSS-663399?style=flat-square&amp;logo=css&amp;logoColor=white" alt="CSS" /> <img src="https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&amp;logo=javascript&amp;logoColor=white" alt="JavaScript" /> <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /></p>
+</td>
+<td width="50%" valign="top">
+<a href="https://nikitaboyarkin.github.io/projects/clickhouse/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=clickhouse"><img src="https://nikitaboyarkin.github.io/images/clickhouse.svg" width="100%" alt="ClickHouse — ten SQL cases on 50M rows" /></a>
+<sub>Engineering</sub>
+<h3>ClickHouse — ten SQL cases on 50M rows</h3>
+<p>The snapshot and seven DuckDB twins agree, slow and fast SQL are pinned as identical by a test, and the projection clears the ≥10× speed-up threshold the suite asserts…</p>
+<p><a href="https://github.com/NikitaBoyarkin/clickhouse-analytics"><img src="https://img.shields.io/badge/Repo-clickhouse--analytics-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: clickhouse-analytics" /></a> <a href="https://github.com/NikitaBoyarkin/clickhouse-analytics"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/clickhouse-analytics?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/clickhouse-analytics" /></a> <a href="https://nikitaboyarkin.github.io/projects/clickhouse/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=clickhouse"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
+<p><img src="https://img.shields.io/badge/ClickHouse-6E7681?style=flat-square" alt="ClickHouse" /> <img src="https://img.shields.io/badge/DuckDB-FFF000?style=flat-square&amp;logo=duckdb&amp;logoColor=white" alt="DuckDB" /> <img src="https://img.shields.io/badge/SQL-4169E1?style=flat-square&amp;logo=postgresql&amp;logoColor=white" alt="SQL" /> <img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /></p>
 </td>
 </tr>
 </table>
@@ -391,7 +391,7 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 ### ⚡ Activity
 
 <!-- LAST-REFRESHED:START -->
-_Last refreshed: 2026-12-04 05:17 UTC · 98 contributions in the last 7 days_
+_Last refreshed: 2026-12-05 13:25 UTC · 174 contributions in the last 7 days_
 <!-- LAST-REFRESHED:END -->
 
 <details>
