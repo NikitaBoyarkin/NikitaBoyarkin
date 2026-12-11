@@ -2,7 +2,7 @@
 
 > Data / product analyst with a working portfolio of experiments, SQL pipelines and retention analyses, each written up as a public case study. Flagship: Volta Neobank — a KYC A/B at +5.72 pp conversion and EUR 208.5K modelled A/B impact over 12 months on synthetic data, plus EUR 282K retention LTV across 23 linked sub-cases.
 
-Last updated: 2026-11-15
+Last updated: 2026-12-11
 Canonical: https://nikitaboyarkin.github.io/
 Registry: https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin.github.io/master/public/projects.json
 Preferred citation: "Nikita Boyarkin, data and product analyst"
@@ -11,14 +11,15 @@ Preferred citation: "Nikita Boyarkin, data and product analyst"
 
 Open to BI / product / data analyst roles. Currently learning Bayesian A/B testing and ClickHouse.
 
-## Selected work (31 projects across 4 tracks)
+## Selected work (34 projects across 4 tracks)
 
-### Experiments (6)
+### Experiments (7)
 
 A/B design, SRM checks, CUPED variance reduction and delta-method inference.
 
 - **A/B Testing Methodology Toolkit** — CUPED cuts variance 17.7% (SE 0.00360 → 0.00327) and the delta method finds a +0.51 pp CTR lift at p < 0.0001 with SRM p = 0.8376 — all 18 modules calibrated by simulation (https://nikitaboyarkin.github.io/projects/ab/)
 - **Browser Mini-Games — Analytics Arcade** — 10 games: 7 analytics and 3 arcade, one file with no server; Playwright smoke tests catch load failures (https://nikitaboyarkin.github.io/projects/games/)
+- **CatBoost vs LightGBM — a bake-off on uplift, churn and conversion** — Targeting the top decile returns +59.5k ₽ per 10,000 contacts against −29.5k ₽ for blanket promotion, and the CatBoost–LightGBM Qini gap of +0.0137 does not close in the bootstrap (https://nikitaboyarkin.github.io/projects/catboost-bakeoff/)
 - **Causal / Uplift — CUPED and Individual Treatment Effects** — CUPED cuts the standard error 26% (5.5k users per arm instead of 10k), and a pre-registered break-even threshold of 0.05 ships the campaign to new users only. (https://nikitaboyarkin.github.io/projects/causal/)
 - **CRM Experiment Lab — Segment-Stage Randomization, GCG and Net Effect** — Segment-stage randomization holds SRM at p=0.266, GCG uplift is +0.9968 [0.9433, 1.0502], and the net effect is +50.5 per 1,000 treated — positive, but the unsubscribe guardrail breaches. (https://nikitaboyarkin.github.io/projects/crm-experiment-lab/)
 - **Data Analyst Telegram Bot** — From a CSV — p-value, lift and 95% CI in under 30 seconds, plus a power note and a chart; /export returns a standalone HTML report (https://nikitaboyarkin.github.io/projects/bot/)
@@ -44,15 +45,16 @@ Funnel, cohort, retention and segmentation work, plus the SQL behind it.
 - **SQL Analytics Case Study** — The funnel drops 78% at add-to-cart → checkout (54% is the view→cart step); retention falls from ~19.5% (D1) to ~4% (D30); only 3.5% repeat; on real data 72.4% return (https://nikitaboyarkin.github.io/projects/sql/)
 - **Classifieds liquidity — a measurability audit** — The proxy reads 0.2413 against a truth of 0.3070, an error of −0.0657 (−21.4%); after correction the worst category misses by 1.61 pp, and paid visibility yields −2.47% contacts per session at p = 0.308 (https://nikitaboyarkin.github.io/projects/marketplace-liquidity/)
 
-### Product (3)
+### Product (4)
 
 Product-analytics cases: metric trees, churn and uplift targeting.
 
 - **Product Analytics + A/B on Supabase** — A/B concluded on a seeded stream: control 29.6% vs treatment 40.7%, +11.1pp at p ≈ 1.7e-10 (chi-square); metrics computed in the live DB for any client (https://nikitaboyarkin.github.io/projects/supabase/)
 - **Product Analytics Dashboard (Streamlit)** — Funnel, Retention, Revenue, and Segments read from one consistent base; the same UI became the Supabase project's presentation layer (https://nikitaboyarkin.github.io/projects/streamlit/)
 - **TaskFlow — PostHog Product Analytics Pipeline** — Onboarding test on a seeded stream: completion 55.9% → 70.8% (+26.6%, χ² = 40.10, p < 0.0001, SRM p = 0.90), and 6.3% of completed signups reach a paid upgrade (https://nikitaboyarkin.github.io/projects/posthog/)
+- **vacancy-map — a map of Russia's analytics job market** — The 2026-12-08 snapshot holds 729 vacancies across 81 cities, a salary is stated in 190 of them, the median is 141,250 ₽, and all 1,635 pages are built from one dataset (https://nikitaboyarkin.github.io/projects/vacancy-map/)
 
-### Engineering (7)
+### Engineering (8)
 
 The portfolio site, self-hosted profile assets and reporting tooling.
 
@@ -60,6 +62,7 @@ The portfolio site, self-hosted profile assets and reporting tooling.
 - **ClickHouse — ten SQL cases on 50M rows** — The snapshot and seven DuckDB twins agree, slow and fast SQL are pinned as identical by a test, and the projection clears the ≥10× speed-up threshold the suite asserts on a full scan (https://nikitaboyarkin.github.io/projects/clickhouse/)
 - **Digital Garden — EQ in IT** — Links over chronology: backlinks make each note a node, and the graph turns note accumulation into a navigable structure (https://nikitaboyarkin.github.io/projects/garden/)
 - **OSS catalog — 47 projects from one source** — 47 project pages and 15 metadata fields are built from one TOML file; a repeated render is idempotent, and 26 tests cover all three record-matching branches (https://nikitaboyarkin.github.io/projects/oss-catalog/)
+- **portfolio-pulse — a zero-dollar data stack over my own repos** — The 2026-11-18 snapshot holds 55 public repositories with 54 active on a push within 90 days; five mart models and 11 checks build from one command, and the data refreshes itself once a day (https://nikitaboyarkin.github.io/projects/portfolio-pulse/)
 - **Scrolly English Speaking** — Narrative and visualization in sync: the chart changes as the reader reaches a paragraph; a new scene is just a data file plus MDX (https://nikitaboyarkin.github.io/projects/scrolly/)
 - **This Portfolio Site** — Invalid frontmatter breaks the build, not the deploy; no link hardcodes the base; adding a project needs no code changes (https://nikitaboyarkin.github.io/projects/site/)
 - **Matemarketing 2026 Programme — a static replica** — The grid matches the original to the pixel: 99 px time column, 420 px hall column, 391 px card, 550 px row, grid top at y = 414; tests catch data and layout drift (https://nikitaboyarkin.github.io/projects/mm-program-page/)

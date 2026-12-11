@@ -33,7 +33,7 @@
     {
       "@type": "ItemList",
       "name": "Portfolio case studies",
-      "numberOfItems": 31,
+      "numberOfItems": 34,
       "itemListElement": [
         {
           "@type": "ListItem",
@@ -60,6 +60,16 @@
           "position": 3,
           "item": {
             "@type": "CreativeWork",
+            "name": "CatBoost vs LightGBM — a bake-off on uplift, churn and conversion",
+            "url": "https://nikitaboyarkin.github.io/projects/catboost-bakeoff/",
+            "description": "Targeting the top decile returns +59.5k ₽ per 10,000 contacts against −29.5k ₽ for blanket promotion, and the CatBoost–LightGBM Qini gap of +0.0137 does not close in the bootstrap"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 4,
+          "item": {
+            "@type": "CreativeWork",
             "name": "Causal / Uplift — CUPED and Individual Treatment Effects",
             "url": "https://nikitaboyarkin.github.io/projects/causal/",
             "description": "CUPED cuts the standard error 26% (5.5k users per arm instead of 10k), and a pre-registered break-even threshold of 0.05 ships the campaign to new users only."
@@ -67,7 +77,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 4,
+          "position": 5,
           "item": {
             "@type": "CreativeWork",
             "name": "CRM Experiment Lab — Segment-Stage Randomization, GCG and Net Effect",
@@ -77,7 +87,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 5,
+          "position": 6,
           "item": {
             "@type": "CreativeWork",
             "name": "Data Analyst Telegram Bot",
@@ -87,7 +97,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 6,
+          "position": 7,
           "item": {
             "@type": "CreativeWork",
             "name": "Volta Neobank — Product Analytics",
@@ -97,7 +107,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 7,
+          "position": 8,
           "item": {
             "@type": "CreativeWork",
             "name": "Churn Prediction — Leakage-Free Retention Model",
@@ -107,7 +117,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 8,
+          "position": 9,
           "item": {
             "@type": "CreativeWork",
             "name": "Cohort Analysis Dashboard",
@@ -117,7 +127,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 9,
+          "position": 10,
           "item": {
             "@type": "CreativeWork",
             "name": "Delivery Control Tower",
@@ -127,7 +137,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 10,
+          "position": 11,
           "item": {
             "@type": "CreativeWork",
             "name": "GMV Drop RCA — root cause on real data",
@@ -137,7 +147,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 11,
+          "position": 12,
           "item": {
             "@type": "CreativeWork",
             "name": "LinkedIn Content Analytics",
@@ -147,7 +157,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 12,
+          "position": 13,
           "item": {
             "@type": "CreativeWork",
             "name": "ML Fundamentals — scikit-learn Pipeline",
@@ -157,7 +167,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 13,
+          "position": 14,
           "item": {
             "@type": "CreativeWork",
             "name": "Product A/B & Funnel Analytics — Conversion versus Retention",
@@ -167,7 +177,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 14,
+          "position": 15,
           "item": {
             "@type": "CreativeWork",
             "name": "Promo Margin Lab — what a promo rouble actually earns",
@@ -177,7 +187,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 15,
+          "position": 16,
           "item": {
             "@type": "CreativeWork",
             "name": "Python Analytics Playground",
@@ -187,7 +197,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 16,
+          "position": 17,
           "item": {
             "@type": "CreativeWork",
             "name": "RAG Evaluation Harness — retrieval and generation metrics",
@@ -197,7 +207,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 17,
+          "position": 18,
           "item": {
             "@type": "CreativeWork",
             "name": "RFM Analysis of Bank Clients",
@@ -207,7 +217,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 18,
+          "position": 19,
           "item": {
             "@type": "CreativeWork",
             "name": "Sales Calls Analytics Dashboard",
@@ -217,7 +227,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 19,
+          "position": 20,
           "item": {
             "@type": "CreativeWork",
             "name": "SERP Rank Lab",
@@ -227,7 +237,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 20,
+          "position": 21,
           "item": {
             "@type": "CreativeWork",
             "name": "SQL Analytics Case Study",
@@ -237,7 +247,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 21,
+          "position": 22,
           "item": {
             "@type": "CreativeWork",
             "name": "Classifieds liquidity — a measurability audit",
@@ -247,7 +257,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 22,
+          "position": 23,
           "item": {
             "@type": "CreativeWork",
             "name": "Product Analytics + A/B on Supabase",
@@ -257,7 +267,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 23,
+          "position": 24,
           "item": {
             "@type": "CreativeWork",
             "name": "Product Analytics Dashboard (Streamlit)",
@@ -267,7 +277,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 24,
+          "position": 25,
           "item": {
             "@type": "CreativeWork",
             "name": "TaskFlow — PostHog Product Analytics Pipeline",
@@ -277,7 +287,17 @@
         },
         {
           "@type": "ListItem",
-          "position": 25,
+          "position": 26,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "vacancy-map — a map of Russia's analytics job market",
+            "url": "https://nikitaboyarkin.github.io/projects/vacancy-map/",
+            "description": "The 2026-12-08 snapshot holds 729 vacancies across 81 cities, a salary is stated in 190 of them, the median is 141,250 ₽, and all 1,635 pages are built from one dataset"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 27,
           "item": {
             "@type": "CreativeWork",
             "name": "Airflow DAG Platform",
@@ -287,7 +307,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 26,
+          "position": 28,
           "item": {
             "@type": "CreativeWork",
             "name": "ClickHouse — ten SQL cases on 50M rows",
@@ -297,7 +317,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 27,
+          "position": 29,
           "item": {
             "@type": "CreativeWork",
             "name": "Digital Garden — EQ in IT",
@@ -307,7 +327,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 28,
+          "position": 30,
           "item": {
             "@type": "CreativeWork",
             "name": "OSS catalog — 47 projects from one source",
@@ -317,7 +337,17 @@
         },
         {
           "@type": "ListItem",
-          "position": 29,
+          "position": 31,
+          "item": {
+            "@type": "CreativeWork",
+            "name": "portfolio-pulse — a zero-dollar data stack over my own repos",
+            "url": "https://nikitaboyarkin.github.io/projects/portfolio-pulse/",
+            "description": "The 2026-11-18 snapshot holds 55 public repositories with 54 active on a push within 90 days; five mart models and 11 checks build from one command, and the data refreshes itself once a day"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 32,
           "item": {
             "@type": "CreativeWork",
             "name": "Scrolly English Speaking",
@@ -327,7 +357,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 30,
+          "position": 33,
           "item": {
             "@type": "CreativeWork",
             "name": "This Portfolio Site",
@@ -337,7 +367,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 31,
+          "position": 34,
           "item": {
             "@type": "CreativeWork",
             "name": "Matemarketing 2026 Programme — a static replica",
