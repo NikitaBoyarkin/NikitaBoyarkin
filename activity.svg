@@ -1,37 +1,37 @@
 <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 800 140' width='800px' height='140px'>
     <rect fill='#f8f2da' width='800' height='140'/>
     <text x='400.0' y='20' text-anchor='middle' fill='#1400c3' fill-opacity='0.62' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='15px' font-weight='400'>Last 30 Days Activity</text>
-    <polyline points='40.0,92.5 65.5,96.2 91.0,96.2 116.6,65.0 142.1,101.2 167.6,70.0 193.1,93.8 218.6,96.2 244.1,108.8 269.7,91.2 295.2,30.0 320.7,56.2 346.2,73.8 371.7,100.0 397.2,97.5 422.8,71.2 448.3,95.0 473.8,65.0 499.3,37.5 524.8,102.5 550.3,100.0 575.9,56.2 601.4,92.5 626.9,108.8 652.4,83.8 677.9,91.2 703.4,96.2 729.0,106.2 754.5,98.8 780.0,107.5' fill='none' stroke='#fe4e02' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.8'/>
-      <circle cx='40.0' cy='92.5' r='3' fill='#fe4e02'><title>2026-11-19: 14 contributions</title></circle>
-  <circle cx='65.5' cy='96.2' r='3' fill='#fe4e02'><title>2026-11-20: 11 contributions</title></circle>
-  <circle cx='91.0' cy='96.2' r='3' fill='#fe4e02'><title>2026-11-21: 11 contributions</title></circle>
-  <circle cx='116.6' cy='65.0' r='3' fill='#fe4e02'><title>2026-11-22: 36 contributions</title></circle>
-  <circle cx='142.1' cy='101.2' r='3' fill='#fe4e02'><title>2026-11-23: 7 contributions</title></circle>
-  <circle cx='167.6' cy='70.0' r='3' fill='#fe4e02'><title>2026-11-24: 32 contributions</title></circle>
-  <circle cx='193.1' cy='93.8' r='3' fill='#fe4e02'><title>2026-11-25: 13 contributions</title></circle>
-  <circle cx='218.6' cy='96.2' r='3' fill='#fe4e02'><title>2026-11-26: 11 contributions</title></circle>
-  <circle cx='244.1' cy='108.8' r='3' fill='#fe4e02'><title>2026-11-27: 1 contributions</title></circle>
-  <circle cx='269.7' cy='91.2' r='3' fill='#fe4e02'><title>2026-11-28: 15 contributions</title></circle>
-  <circle cx='295.2' cy='30.0' r='3' fill='#fe4e02'><title>2026-11-29: 64 contributions</title></circle>
-  <circle cx='320.7' cy='56.2' r='3' fill='#fe4e02'><title>2026-11-30: 43 contributions</title></circle>
-  <circle cx='346.2' cy='73.8' r='3' fill='#fe4e02'><title>2026-12-01: 29 contributions</title></circle>
-  <circle cx='371.7' cy='100.0' r='3' fill='#fe4e02'><title>2026-12-02: 8 contributions</title></circle>
-  <circle cx='397.2' cy='97.5' r='3' fill='#fe4e02'><title>2026-12-03: 10 contributions</title></circle>
-  <circle cx='422.8' cy='71.2' r='3' fill='#fe4e02'><title>2026-12-04: 31 contributions</title></circle>
-  <circle cx='448.3' cy='95.0' r='3' fill='#fe4e02'><title>2026-12-05: 12 contributions</title></circle>
-  <circle cx='473.8' cy='65.0' r='3' fill='#fe4e02'><title>2026-12-06: 36 contributions</title></circle>
-  <circle cx='499.3' cy='37.5' r='3' fill='#fe4e02'><title>2026-12-07: 58 contributions</title></circle>
-  <circle cx='524.8' cy='102.5' r='3' fill='#fe4e02'><title>2026-12-08: 6 contributions</title></circle>
-  <circle cx='550.3' cy='100.0' r='3' fill='#fe4e02'><title>2026-12-09: 8 contributions</title></circle>
-  <circle cx='575.9' cy='56.2' r='3' fill='#fe4e02'><title>2026-12-10: 43 contributions</title></circle>
-  <circle cx='601.4' cy='92.5' r='3' fill='#fe4e02'><title>2026-12-11: 14 contributions</title></circle>
-  <circle cx='626.9' cy='108.8' r='3' fill='#fe4e02'><title>2026-12-12: 1 contributions</title></circle>
-  <circle cx='652.4' cy='83.8' r='3' fill='#fe4e02'><title>2026-12-13: 21 contributions</title></circle>
-  <circle cx='677.9' cy='91.2' r='3' fill='#fe4e02'><title>2026-12-14: 15 contributions</title></circle>
-  <circle cx='703.4' cy='96.2' r='3' fill='#fe4e02'><title>2026-12-15: 11 contributions</title></circle>
-  <circle cx='729.0' cy='106.2' r='3' fill='#fe4e02'><title>2026-12-16: 3 contributions</title></circle>
-  <circle cx='754.5' cy='98.8' r='3' fill='#fe4e02'><title>2026-12-17: 9 contributions</title></circle>
-  <circle cx='780.0' cy='107.5' r='3' fill='#fe4e02'><title>2026-12-18: 2 contributions</title></circle>
-<text x='40' y='132' fill='#1400c3' fill-opacity='0.62' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='12px'>2026-11-19</text>
-    <text x='780' y='132' text-anchor='end' fill='#1400c3' fill-opacity='0.62' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='12px'>2026-12-18</text>
+    <polyline points='40.0,96.2 65.5,96.2 91.0,65.0 116.6,101.2 142.1,70.0 167.6,93.8 193.1,96.2 218.6,108.8 244.1,91.2 269.7,30.0 295.2,56.2 320.7,73.8 346.2,100.0 371.7,97.5 397.2,71.2 422.8,95.0 448.3,65.0 473.8,37.5 499.3,102.5 524.8,100.0 550.3,56.2 575.9,92.5 601.4,108.8 626.9,83.8 652.4,91.2 677.9,96.2 703.4,106.2 729.0,98.8 754.5,103.8 780.0,102.5' fill='none' stroke='#fe4e02' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.8'/>
+      <circle cx='40.0' cy='96.2' r='3' fill='#fe4e02'><title>2026-11-20: 11 contributions</title></circle>
+  <circle cx='65.5' cy='96.2' r='3' fill='#fe4e02'><title>2026-11-21: 11 contributions</title></circle>
+  <circle cx='91.0' cy='65.0' r='3' fill='#fe4e02'><title>2026-11-22: 36 contributions</title></circle>
+  <circle cx='116.6' cy='101.2' r='3' fill='#fe4e02'><title>2026-11-23: 7 contributions</title></circle>
+  <circle cx='142.1' cy='70.0' r='3' fill='#fe4e02'><title>2026-11-24: 32 contributions</title></circle>
+  <circle cx='167.6' cy='93.8' r='3' fill='#fe4e02'><title>2026-11-25: 13 contributions</title></circle>
+  <circle cx='193.1' cy='96.2' r='3' fill='#fe4e02'><title>2026-11-26: 11 contributions</title></circle>
+  <circle cx='218.6' cy='108.8' r='3' fill='#fe4e02'><title>2026-11-27: 1 contributions</title></circle>
+  <circle cx='244.1' cy='91.2' r='3' fill='#fe4e02'><title>2026-11-28: 15 contributions</title></circle>
+  <circle cx='269.7' cy='30.0' r='3' fill='#fe4e02'><title>2026-11-29: 64 contributions</title></circle>
+  <circle cx='295.2' cy='56.2' r='3' fill='#fe4e02'><title>2026-11-30: 43 contributions</title></circle>
+  <circle cx='320.7' cy='73.8' r='3' fill='#fe4e02'><title>2026-12-01: 29 contributions</title></circle>
+  <circle cx='346.2' cy='100.0' r='3' fill='#fe4e02'><title>2026-12-02: 8 contributions</title></circle>
+  <circle cx='371.7' cy='97.5' r='3' fill='#fe4e02'><title>2026-12-03: 10 contributions</title></circle>
+  <circle cx='397.2' cy='71.2' r='3' fill='#fe4e02'><title>2026-12-04: 31 contributions</title></circle>
+  <circle cx='422.8' cy='95.0' r='3' fill='#fe4e02'><title>2026-12-05: 12 contributions</title></circle>
+  <circle cx='448.3' cy='65.0' r='3' fill='#fe4e02'><title>2026-12-06: 36 contributions</title></circle>
+  <circle cx='473.8' cy='37.5' r='3' fill='#fe4e02'><title>2026-12-07: 58 contributions</title></circle>
+  <circle cx='499.3' cy='102.5' r='3' fill='#fe4e02'><title>2026-12-08: 6 contributions</title></circle>
+  <circle cx='524.8' cy='100.0' r='3' fill='#fe4e02'><title>2026-12-09: 8 contributions</title></circle>
+  <circle cx='550.3' cy='56.2' r='3' fill='#fe4e02'><title>2026-12-10: 43 contributions</title></circle>
+  <circle cx='575.9' cy='92.5' r='3' fill='#fe4e02'><title>2026-12-11: 14 contributions</title></circle>
+  <circle cx='601.4' cy='108.8' r='3' fill='#fe4e02'><title>2026-12-12: 1 contributions</title></circle>
+  <circle cx='626.9' cy='83.8' r='3' fill='#fe4e02'><title>2026-12-13: 21 contributions</title></circle>
+  <circle cx='652.4' cy='91.2' r='3' fill='#fe4e02'><title>2026-12-14: 15 contributions</title></circle>
+  <circle cx='677.9' cy='96.2' r='3' fill='#fe4e02'><title>2026-12-15: 11 contributions</title></circle>
+  <circle cx='703.4' cy='106.2' r='3' fill='#fe4e02'><title>2026-12-16: 3 contributions</title></circle>
+  <circle cx='729.0' cy='98.8' r='3' fill='#fe4e02'><title>2026-12-17: 9 contributions</title></circle>
+  <circle cx='754.5' cy='103.8' r='3' fill='#fe4e02'><title>2026-12-18: 5 contributions</title></circle>
+  <circle cx='780.0' cy='102.5' r='3' fill='#fe4e02'><title>2026-12-19: 6 contributions</title></circle>
+<text x='40' y='132' fill='#1400c3' fill-opacity='0.62' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='12px'>2026-11-20</text>
+    <text x='780' y='132' text-anchor='end' fill='#1400c3' fill-opacity='0.62' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='12px'>2026-12-19</text>
   </svg>
