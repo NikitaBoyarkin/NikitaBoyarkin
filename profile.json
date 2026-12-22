@@ -33,7 +33,7 @@
     {
       "@type": "ItemList",
       "name": "Portfolio case studies",
-      "numberOfItems": 34,
+      "numberOfItems": 35,
       "itemListElement": [
         {
           "@type": "ListItem",
@@ -250,6 +250,16 @@
           "position": 22,
           "item": {
             "@type": "CreativeWork",
+            "name": "tiny-projects — one question, one honest answer",
+            "url": "https://nikitaboyarkin.github.io/projects/tiny/",
+            "description": "Three money answers: the Python gap is 450 000 ₽ versus 139 838 ₽ without it, the real ruble rate fell 37.9%, and prices rose 98.5% in Russia versus 32.5% in the US"
+          }
+        },
+        {
+          "@type": "ListItem",
+          "position": 23,
+          "item": {
+            "@type": "CreativeWork",
             "name": "Classifieds liquidity — a measurability audit",
             "url": "https://nikitaboyarkin.github.io/projects/marketplace-liquidity/",
             "description": "The proxy reads 0.2413 against a truth of 0.3070, an error of −0.0657 (−21.4%); after correction the worst category misses by 1.61 pp, and paid visibility yields −2.47% contacts per session at p = 0.308"
@@ -257,7 +267,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 23,
+          "position": 24,
           "item": {
             "@type": "CreativeWork",
             "name": "Product Analytics + A/B on Supabase",
@@ -267,7 +277,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 24,
+          "position": 25,
           "item": {
             "@type": "CreativeWork",
             "name": "Product Analytics Dashboard (Streamlit)",
@@ -277,7 +287,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 25,
+          "position": 26,
           "item": {
             "@type": "CreativeWork",
             "name": "TaskFlow — PostHog Product Analytics Pipeline",
@@ -287,7 +297,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 26,
+          "position": 27,
           "item": {
             "@type": "CreativeWork",
             "name": "vacancy-map — a map of Russia's analytics job market",
@@ -297,7 +307,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 27,
+          "position": 28,
           "item": {
             "@type": "CreativeWork",
             "name": "Airflow DAG Platform",
@@ -307,7 +317,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 28,
+          "position": 29,
           "item": {
             "@type": "CreativeWork",
             "name": "ClickHouse — ten SQL cases on 50M rows",
@@ -317,7 +327,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 29,
+          "position": 30,
           "item": {
             "@type": "CreativeWork",
             "name": "Digital Garden — EQ in IT",
@@ -327,7 +337,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 30,
+          "position": 31,
           "item": {
             "@type": "CreativeWork",
             "name": "OSS catalog — 47 projects from one source",
@@ -337,7 +347,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 31,
+          "position": 32,
           "item": {
             "@type": "CreativeWork",
             "name": "portfolio-pulse — a zero-dollar data stack over my own repos",
@@ -347,7 +357,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 32,
+          "position": 33,
           "item": {
             "@type": "CreativeWork",
             "name": "Scrolly English Speaking",
@@ -357,7 +367,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 33,
+          "position": 34,
           "item": {
             "@type": "CreativeWork",
             "name": "This Portfolio Site",
@@ -367,7 +377,7 @@
         },
         {
           "@type": "ListItem",
-          "position": 34,
+          "position": 35,
           "item": {
             "@type": "CreativeWork",
             "name": "Matemarketing 2026 Programme — a static replica",

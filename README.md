@@ -26,10 +26,10 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 ### 🗂️ All Projects
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/projects.svg" width="100%" alt="Portfolio overview: 34 projects across 4 tracks plus 23 Volta Neobank case studies" />
+  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/projects.svg" width="100%" alt="Portfolio overview: 35 projects across 4 tracks plus 23 Volta Neobank case studies" />
 </p>
 
-**34 projects** across **4 tracks** · **23 Volta case studies**
+**35 projects** across **4 tracks** · **23 Volta case studies**
 
 **Selected work** — the cases that carry the strongest evidence, one result each:
 
@@ -91,7 +91,7 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 </table>
 
 <details>
-<summary><b>📚 The other 28 projects</b></summary>
+<summary><b>📚 The other 29 projects</b></summary>
 
 **Experiments (5 more)**
 
@@ -144,7 +144,7 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 </tr>
 </table>
 
-**Analytics (13 more)**
+**Analytics (14 more)**
 
 <table>
 <tr>
@@ -239,6 +239,13 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 </tr>
 <tr>
 <td width="50%" valign="top">
+<sub>Analytics</sub>
+<h3>tiny-projects — one question, one honest answer</h3>
+<p>Three money answers: the Python gap is 450 000 ₽ versus 139 838 ₽ without it, the real ruble rate fell 37.9%, and prices rose 98.5% in Russia versus 32.5% in the US</p>
+<p><a href="https://github.com/NikitaBoyarkin/tiny-projects"><img src="https://img.shields.io/badge/Repo-tiny--projects-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: tiny-projects" /></a> <a href="https://github.com/NikitaBoyarkin/tiny-projects"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/tiny-projects?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/tiny-projects" /></a> <a href="https://nikitaboyarkin.github.io/projects/tiny/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=tiny"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
+<p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/hh.ru-6E7681?style=flat-square" alt="hh.ru" /> <img src="https://img.shields.io/badge/World_Bank_API-6E7681?style=flat-square" alt="World Bank API" /> <img src="https://img.shields.io/badge/Astro-BC52EE?style=flat-square&amp;logo=astro&amp;logoColor=white" alt="Astro" /></p>
+</td>
+<td width="50%" valign="top">
 <a href="https://nikitaboyarkin.github.io/projects/marketplace-liquidity/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=marketplace_liquidity"><img src="https://nikitaboyarkin.github.io/images/marketplace-liquidity.svg" width="100%" alt="Classifieds liquidity — a measurability audit" /></a>
 <sub>Analytics</sub>
 <h3>Classifieds liquidity — a measurability audit</h3>
@@ -246,6 +253,8 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 <p><a href="https://github.com/NikitaBoyarkin/marketplace-liquidity-lab"><img src="https://img.shields.io/badge/Repo-marketplace--liquidity--lab-0f2a2b?style=flat-square&amp;logo=github&amp;logoColor=fe4e02" alt="Repo: marketplace-liquidity-lab" /></a> <a href="https://github.com/NikitaBoyarkin/marketplace-liquidity-lab"><img src="https://img.shields.io/github/stars/NikitaBoyarkin/marketplace-liquidity-lab?style=flat-square&amp;label=&amp;logo=github&amp;color=fe4e02" alt="Stars for NikitaBoyarkin/marketplace-liquidity-lab" /></a> <a href="https://nikitaboyarkin.github.io/projects/marketplace-liquidity/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=marketplace_liquidity"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
 <p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/pandas-150458?style=flat-square&amp;logo=pandas&amp;logoColor=white" alt="pandas" /> <img src="https://img.shields.io/badge/DuckDB-FFF000?style=flat-square&amp;logo=duckdb&amp;logoColor=white" alt="DuckDB" /> <img src="https://img.shields.io/badge/SciPy-8CAAE6?style=flat-square&amp;logo=scipy&amp;logoColor=white" alt="SciPy" /></p>
 </td>
+</tr>
+<tr>
 <td width="50%" valign="top">
 <a href="https://nikitaboyarkin.github.io/projects/gmv-drop-rca/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=gmv_drop_rca"><img src="https://nikitaboyarkin.github.io/images/gmv-drop-rca.svg" width="100%" alt="GMV Drop RCA — root cause on real data" /></a>
 <sub>Analytics</sub>
@@ -254,8 +263,6 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 <p><a href="https://nikitaboyarkin.github.io/projects/gmv-drop-rca/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=gmv_drop_rca"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a></p>
 <p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/pandas-150458?style=flat-square&amp;logo=pandas&amp;logoColor=white" alt="pandas" /> <img src="https://img.shields.io/badge/DuckDB-FFF000?style=flat-square&amp;logo=duckdb&amp;logoColor=white" alt="DuckDB" /> <img src="https://img.shields.io/badge/Plotly-3F4F75?style=flat-square&amp;logo=plotly&amp;logoColor=white" alt="Plotly" /></p>
 </td>
-</tr>
-<tr>
 <td width="50%" valign="top">
 <a href="https://nikitaboyarkin.github.io/projects/linkedin/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=linkedin"><img src="https://nikitaboyarkin.github.io/images/linkedin.svg" width="100%" alt="LinkedIn Content Analytics" /></a>
 <sub>Analytics</sub>
@@ -264,7 +271,6 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 <p><a href="https://nikitaboyarkin.github.io/demos/linkedin/index.html?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=linkedin"><img src="https://img.shields.io/badge/Demo-0f2a2b?style=flat-square&amp;logo=github" alt="Live demo" /></a> <a href="https://nikitaboyarkin.github.io/projects/linkedin/?utm_source=github&amp;utm_medium=profile_readme&amp;utm_campaign=featured&amp;utm_content=linkedin"><img src="https://img.shields.io/badge/Case_study-fe4e02?style=flat-square" alt="Case study" /></a> <img src="https://img.shields.io/badge/repo-private-6e7681?style=flat-square" alt="Private repository" /></p>
 <p><img src="https://img.shields.io/badge/Python-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="Python" /> <img src="https://img.shields.io/badge/openpyxl-217346?style=flat-square&amp;logo=microsoftexcel&amp;logoColor=white" alt="openpyxl" /> <img src="https://img.shields.io/badge/uv-3776AB?style=flat-square&amp;logo=python&amp;logoColor=white" alt="uv" /> <img src="https://img.shields.io/badge/bootstrap-7952B3?style=flat-square&amp;logo=bootstrap&amp;logoColor=white" alt="bootstrap" /></p>
 </td>
-<td width="50%" valign="top"></td>
 </tr>
 </table>
 
@@ -421,7 +427,7 @@ drops 78% at add-to-cart → checkout, measured on a real retail dataset**.
 ### ⚡ Activity
 
 <!-- LAST-REFRESHED:START -->
-_Last refreshed: 2026-12-21 11:54 UTC · 266 contributions in the last 7 days_
+_Last refreshed: 2026-12-22 11:42 UTC · 414 contributions in the last 7 days_
 <!-- LAST-REFRESHED:END -->
 
 <details>

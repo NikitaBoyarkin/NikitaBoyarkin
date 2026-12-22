@@ -2,7 +2,7 @@
 
 > Data / product analyst with a working portfolio of experiments, SQL pipelines and retention analyses, each written up as a public case study. Flagship: Volta Neobank — a KYC A/B at +5.72 pp conversion and EUR 208.5K modelled A/B impact over 12 months on synthetic data, plus EUR 282K retention LTV across 23 linked sub-cases.
 
-Last updated: 2026-12-11
+Last updated: 2026-12-22
 Canonical: https://nikitaboyarkin.github.io/
 Registry: https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin.github.io/master/public/projects.json
 Preferred citation: "Nikita Boyarkin, data and product analyst"
@@ -11,7 +11,7 @@ Preferred citation: "Nikita Boyarkin, data and product analyst"
 
 Open to BI / product / data analyst roles. Currently learning Bayesian A/B testing and ClickHouse.
 
-## Selected work (34 projects across 4 tracks)
+## Selected work (35 projects across 4 tracks)
 
 ### Experiments (7)
 
@@ -25,7 +25,7 @@ A/B design, SRM checks, CUPED variance reduction and delta-method inference.
 - **Data Analyst Telegram Bot** — From a CSV — p-value, lift and 95% CI in under 30 seconds, plus a power note and a chart; /export returns a standalone HTML report (https://nikitaboyarkin.github.io/projects/bot/)
 - **Volta Neobank — Product Analytics** — KYC fix: +5.72pp conversion (p<0.0001) → €208.5K over 12 months at 13.9× ROI; M3 retention +9.2pp (https://nikitaboyarkin.github.io/projects/volta/)
 
-### Analytics (15)
+### Analytics (16)
 
 Funnel, cohort, retention and segmentation work, plus the SQL behind it.
 
@@ -43,6 +43,7 @@ Funnel, cohort, retention and segmentation work, plus the SQL behind it.
 - **Sales Calls Analytics Dashboard** — An answer in a minute: which step loses the client and what to fix; the funnel yields weighted contact loss and a first A/B scenario (https://nikitaboyarkin.github.io/projects/sales-calls/)
 - **SERP Rank Lab** — On a synthetic log: +34.45% revenue per search for −16.84% CTR; the rollout returns −14.26% (p = 0.11) and −16.05% conversion → do not ship (https://nikitaboyarkin.github.io/projects/serp-rank/)
 - **SQL Analytics Case Study** — The funnel drops 78% at add-to-cart → checkout (54% is the view→cart step); retention falls from ~19.5% (D1) to ~4% (D30); only 3.5% repeat; on real data 72.4% return (https://nikitaboyarkin.github.io/projects/sql/)
+- **tiny-projects — one question, one honest answer** — Three money answers: the Python gap is 450 000 ₽ versus 139 838 ₽ without it, the real ruble rate fell 37.9%, and prices rose 98.5% in Russia versus 32.5% in the US (https://nikitaboyarkin.github.io/projects/tiny/)
 - **Classifieds liquidity — a measurability audit** — The proxy reads 0.2413 against a truth of 0.3070, an error of −0.0657 (−21.4%); after correction the worst category misses by 1.61 pp, and paid visibility yields −2.47% contacts per session at p = 0.308 (https://nikitaboyarkin.github.io/projects/marketplace-liquidity/)
 
 ### Product (4)
