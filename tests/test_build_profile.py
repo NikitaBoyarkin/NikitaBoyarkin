@@ -1065,17 +1065,6 @@ def test_track_counts_counts_projects_per_track():
     assert sum(counts.values()) == 3
 
 
-def test_portfolio_summary_format():
-    reg = _registry(
-        projects=[_project("A", "experiments"), _project("B", "analytics")],
-        volta_cases=[_case("V1"), _case("V2"), _case("V3")],
-    )
-    assert (
-        bp._portfolio_summary(reg)
-        == "**2 projects** across **2 tracks** · **3 Volta case studies**"
-    )
-
-
 def test_projects_svg_is_self_contained_and_accessible():
     svg = bp.build_projects_svg(_registry(projects=[_project("Demo", "analytics")]))
     assert svg.startswith("<svg")
@@ -1210,7 +1199,7 @@ def test_projects_links_keep_a_private_projects_cover_and_demo():
     assert "https://nikitaboyarkin.github.io/demos/ab/index.html" in links
 
 
-def test_build_projects_block_embeds_svg_and_summary_after_heading():
+def test_build_projects_block_embeds_svg_above_cards_without_rollup():
     reg = _registry(
         projects=[_project("Exp", "experiments"), _project("Ana", "analytics")],
         volta_cases=[_case("V")],
@@ -1219,11 +1208,10 @@ def test_build_projects_block_embeds_svg_and_summary_after_heading():
     assert block.startswith("### 🗂️ All Projects")
     assert "<img" in block
     assert bp.PROJECTS_SVG_URL in block
-    summary = bp._portfolio_summary(reg)
-    assert summary in block
+    assert "**2 projects**" not in block
+    assert "Selected work" not in block
     heading = block.index("### 🗂️ All Projects")
-    assert heading < block.index(bp.PROJECTS_SVG_URL)
-    assert heading < block.index(summary) < block.index(_cards(block)[0])
+    assert heading < block.index(bp.PROJECTS_SVG_URL) < block.index(_cards(block)[0])
 
 
 def test_build_projects_block_card_carries_eyebrow_title_badges_and_stack():
@@ -1351,13 +1339,14 @@ def test_build_projects_block_emits_balanced_card_html():
     assert "1 case studies" in _appendix(block)
 
 
-def test_build_projects_block_summary_count_covers_both_tiers():
-    """The headline count is featured cards + tail cards, not just one tier."""
+def test_build_projects_block_omits_rollup_count_and_selected_heading():
+    """Both tiers still render all projects, but without a hand-written roll-up."""
     reg = _registry(projects=[_project(f"P{i}", "analytics") for i in range(9)])
     block = bp.build_projects_block(reg)
     assert len(_cards(block)) == bp.FEATURED_LIMIT
     assert len(_tail_cards(block)) == 3
-    assert f"**{len(_cards(block)) + len(_tail_cards(block))} projects**" in block
+    assert "**9 projects**" not in block
+    assert "Selected work" not in block
     assert sum(bp._track_counts(reg).values()) == len(_cards(block)) + len(_tail_cards(block))
 
 
@@ -1380,7 +1369,8 @@ def test_tail_projects_render_one_card_grid_per_track():
     assert "**Analytics (2 more)**" in tail
     assert tail.count("<table>") == 2, "one grid per category"
     assert len(_cells(tail)) == 3
-    assert "<h3>E6</h3>" in tail and "experiment 6" in tail
+    assert "<h3>E6</h3>" in tail
+    assert "experiment 6" not in tail
     assert "img.shields.io/badge/Python-3776AB" in tail
     assert "<h3>E0</h3>" not in tail, "a featured project must not repeat"
 
@@ -1398,7 +1388,7 @@ def test_build_projects_block_without_projects_renders_no_table():
     """A zero-project registry must not emit an empty <table>."""
     block = bp.build_projects_block({"projects": [], "volta_cases": []})
     assert "<table>" not in block
-    assert "0 projects" in block
+    assert "**0 projects**" not in block
 
 
 def test_build_projects_block_escapes_the_card_tools_line():
@@ -1485,13 +1475,8 @@ def test_demo_url_makes_a_site_demo_absolute():
     assert bp._demo_url({}) == ""
 
 
-def test_featured_card_carries_its_result_but_not_its_blurb():
-    """A featured card carries exactly one sentence: the registry's result.
-
-    31 result lines above the fold would rebuild the wall the tiers removed, so
-    only the selected cases carry prose, and it is the outcome the case study
-    defends — never the description, which summarises instead of stating a result.
-    """
+def test_featured_card_omits_result_and_blurb():
+    """Cards stay directory entries: no result prose and no description line."""
     block = bp.build_projects_block(
         _registry(
             projects=[
@@ -1505,7 +1490,7 @@ def test_featured_card_carries_its_result_but_not_its_blurb():
         )
     )
     card = _card_for(block, "Demo")
-    assert "41.2%" in card
+    assert "41.2%" not in card
     assert "16,891 synthetic sales calls" not in card
     assert "<h3>Demo</h3>" in card
 

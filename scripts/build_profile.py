@@ -892,8 +892,8 @@ LAYER_PLAIN_LABELS = {
 }
 
 # The catalogue is tiered, not flat. Six cases carry the profile's strongest
-# evidence and render as full cards with one result line; everything else folds
-# into a per-track text index under a <details>. A wall of 31 equal-weight cards
+# evidence and render as full cards; everything else folds into per-track card
+# grids under a <details>. A wall of 31 equal-weight cards
 # made the flagship indistinguishable from the tail, and 31 covers plus ~230
 # shields badges is a slow page that nobody scans. The order here is the order a
 # recruiter should meet the work: flagship, SQL, experiments, product, breadth.
@@ -906,7 +906,6 @@ FEATURED_SLUGS = (
     "oss-catalog",
 )
 FEATURED_LIMIT = len(FEATURED_SLUGS)
-FEATURED_RESULT_CHARS = 170
 INDEX_RESULT_CHARS = 190
 
 # Authored headline for the Volta appendix, the same numbers the flagship case
@@ -1268,19 +1267,16 @@ def _card_cell(
     cover: str,
     eyebrow: str,
     campaign: str = "featured",
-    result_line: str = "",
 ) -> list[str]:
-    """One card cell: cover (optional), eyebrow, title, result, badges, stack.
+    """One card cell: cover (optional), eyebrow, title, badges, stack.
 
-    Only the featured tier uses this now; the rest of the catalogue is a text
-    index. ``campaign`` keeps the section's UTM bucket (docs/development.md §UTM
-    scheme).
+    Only the featured tier uses this now; the rest of the catalogue is grouped
+    card grids. ``campaign`` keeps the section's UTM bucket
+    (docs/development.md §UTM scheme).
 
-    The card carries exactly one sentence of prose — the registry's own result,
-    truncated — because the reason the profile showed 31 equal cards with no
-    numbers was that nothing on screen said why any of them mattered. A blurb
-    that summarises the project instead of stating its outcome is not rendered:
-    a card without a registry result shows no line at all.
+    Cards carry no prose line: the covers, titles, badges and stack are the
+    directory entry, and the registry's result sentence lives in the collapsed
+    indexes and llms.txt instead.
 
     The title is text, not the cream wordmark used as a heading before: a heading a
     screen reader can read beats a branded chip, and the cover above it already
@@ -1309,8 +1305,6 @@ def _card_cell(
         cell.append(f"<sub>{_esc(eyebrow)}</sub>")
     if title:
         cell.append(f"<h3>{_esc(title)}</h3>")
-    if result_line:
-        cell.append(f"<p>{_esc(_clamp_note(result_line, FEATURED_RESULT_CHARS))}</p>")
     badges = _card_badges(record, campaign)
     if badges:
         cell.append(f"<p>{badges}</p>")
@@ -1321,12 +1315,11 @@ def _card_cell(
 
 
 def _project_card(record: dict) -> list[str]:
-    """A featured card: site cover, track eyebrow, title, its result sentence."""
+    """A featured card: site cover, track eyebrow, title, links and stack."""
     return _card_cell(
         record,
         _cover_url(record),
         TRACK_PLAIN_LABELS.get(_clean_text(record.get("track")), ""),
-        result_line=_result_line(record),
     )
 
 
@@ -1404,18 +1397,6 @@ def _track_counts(registry: dict) -> dict[str, int]:
     for track, _ in _projects_in_track_order(registry):
         counts[track] += 1
     return counts
-
-
-def _portfolio_summary(registry: dict) -> str:
-    """One-line markdown roll-up: projects, active tracks, Volta case studies."""
-    counts = _track_counts(registry)
-    total = sum(counts.values())
-    tracks = sum(1 for count in counts.values() if count > 0)
-    summary = f"**{total} projects** across **{tracks} tracks**"
-    volta = len(registry.get("volta_cases") or [])
-    if volta > 0:
-        summary += f" · **{volta} Volta case studies**"
-    return summary
 
 
 def projects_links(registry: dict) -> list[str]:
@@ -1978,12 +1959,11 @@ def build_projects_block(registry: dict, stars: dict[str, int] | None = None) ->
     text index — most-starred first, ties keeping track order.
 
     The section is tiered. ``FEATURED_SLUGS`` render as full cards in a two-column
-    grid, each with exactly one result line: the picture, the name, the number,
-    then the links and the stack. Every other project collapses into a track
-    grouped text index under a ``<details>`` — title, result, links — which is the
-    same one-sentence-per-project layer ``llms.txt`` publishes to machines. The
-    ``volta_cases`` list folds into a second collapsible index, still ordered by
-    depth: those are one product's layers, not competing repos.
+    grid — picture, name, links and stack, with no extra prose line. Every other
+    project collapses into per-track card grids under a ``<details>``. The
+    ``volta_cases`` list folds into a second collapsible text index with one
+    result sentence per case, still ordered by depth: those are one product's
+    layers, not competing repos.
     """
     pairs = _projects_in_display_order(registry, stars)
     featured, tail = _split_featured(pairs)
@@ -2001,14 +1981,8 @@ def build_projects_block(registry: dict, stars: dict[str, int] | None = None) ->
     )
     lines.append("</p>")
     lines.append("")
-    lines.append(_portfolio_summary(registry))
-    lines.append("")
 
     if featured:
-        lines.append(
-            "**Selected work** — the cases that carry the strongest evidence, one result each:"
-        )
-        lines.append("")
         lines.extend(_cards_table([project for _, project in featured]))
 
     if tail:
