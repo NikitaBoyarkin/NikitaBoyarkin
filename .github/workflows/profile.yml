@@ -37,23 +37,23 @@ jobs:
         # The commit below carries [skip ci], so this is the only place the
         # published artifacts are ever checked. A green run that wrote nothing is
         # the failure mode this step exists to catch.
+        #
+        # The file list is not written here: `--audit` knows every card and every
+        # theme/width variant (8 cards x 4), parses each one as a namespaced SVG,
+        # enforces the size budgets and cross-checks the text version against the
+        # cards. A shell loop over hand-typed names was one rename away from
+        # validating nothing.
         run: |
           set -euo pipefail
           pip install --quiet pytest pytest-cov
           pytest -q
-          for f in hero.svg stats.svg activity.svg top-languages.svg metrics.svg \
-                   monthly-activity.svg contribution-types.svg \
-                   projects.svg; do
-            test -s "$f" || { echo "::error::$f is missing or empty"; exit 1; }
-            grep -q "</svg>" "$f" || { echo "::error::$f is not a closed SVG"; exit 1; }
-          done
-          for f in llms.txt profile.json; do
-            test -s "$f" || { echo "::error::$f is missing or empty"; exit 1; }
-          done
           python3 scripts/build_profile.py --audit
 
       - name: Commit profile assets
         uses: stefanzweifel/git-auto-commit-action@v5
         with:
           commit_message: "chore: update profile assets [skip ci]"
-          file_pattern: "hero.svg stats.svg activity.svg top-languages.svg metrics.svg monthly-activity.svg contribution-types.svg projects.svg llms.txt profile.json README.md"
+          # `*.svg` rather than an enumeration: the daily job must publish every
+          # variant, and a hand-maintained list silently stopped committing the
+          # dark and mobile files the moment they were added.
+          file_pattern: "*.svg llms.txt profile.json README.md"

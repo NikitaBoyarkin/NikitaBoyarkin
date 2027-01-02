@@ -8,7 +8,7 @@ The rendered artifact is `README.md`; everything here is for whoever maintains i
 | Path | What |
 |---|---|
 | `README.md` | The profile (rendered on github.com/NikitaBoyarkin). |
-| `scripts/build_profile.py` | Generates `hero/stats/activity/metrics/contribution-types/monthly-activity/top-languages/projects.svg`, `llms.txt`, `profile.json` + the README "Last refreshed" block. The All Projects block and both GEO files are derived from the projects registry, read from `NikitaBoyarkin.github.io` at `master` (`public/projects.json`). |
+| `scripts/build_profile.py` | Generates `hero/stats/activity/metrics/contribution-types/monthly-activity/top-languages/projects.svg` **× 4 variants each** (light/dark × desktop/mobile), `llms.txt`, `profile.json`, and the README blocks (hero `<picture>`, activity cards, text version, "Last refreshed"). The All Projects block and both GEO files are derived from the projects registry, read from `NikitaBoyarkin.github.io` at `master` (`public/projects.json`). |
 | `llms.txt` | Generated compact LLM index: role, headline numbers, every project with its result and case-study URL. Text twin of the SVG cards. |
 | `profile.json` | Generated JSON-LD (`Person` + two `ItemList`s) for AI search and ATS parsers. No timestamp: it changes only when the work does. |
 | `scripts/preview.sh` | Renders `README.md` locally as GitHub-flavored markdown and opens it in the browser (`scripts/preview.sh`). |
@@ -63,7 +63,11 @@ validate step. It fails on:
 |---|---|
 | an asset referenced from `README.md` is missing on disk | "self-hosted" means present |
 | a committed root `*.svg` no surface references | no orphan art left by a rename |
-| `metrics.svg` over the 80 KB budget | the size budget in `docs/prd-v2.md` REQ-018 |
+| a card variant (`-dark`, `-mobile`, `-mobile-dark`) missing on disk | a card never ships its light-desktop file alone |
+| a committed variant no `<source>` offers | the fix is wired into the README, not just built |
+| a card file that is not well-formed XML, or not a namespaced SVG | a damaged file cannot reach a reader as a broken image |
+| every `metrics` variant over the 80 KB budget | the size budget in `docs/prd-v2.md` REQ-018 |
+| the `<details>` text version disagreeing with the numbers rendered in `stats.svg` | the screen-reader restatement is not stale |
 | a `**N projects**` / `**N Volta case studies**` claim in README prose not equal to the generated `llms.txt` count | the hand-written header cannot outrun the work |
 | `profile.json` missing, unparsable, or its `ItemList` count off | the machine layer is present and agrees |
 | `llms.txt` / `profile.json` absent | GEO surface cannot be silently deleted |
@@ -73,15 +77,17 @@ needs the network; the audit is deterministic, so it can run on every PR.
 
 ## Coverage
 
-`scripts/build_profile.py` is covered by `tests/test_build_profile.py` at **~87%**
+`scripts/build_profile.py` is covered by `tests/test_build_profile.py` at **~90%**
 (network fetch, `main()`, and the CLI path are intentionally not covered — tests
 must stay offline). CI runs the same suite with `pytest --cov=scripts`.
 
 ## Asset / link pinning policy
 
-- **Self-hosted cards** (`stats`, `activity`, `metrics`, `contribution-types`, `monthly-activity`, `top-languages`, `projects`)
+- **Self-hosted cards** (`stats`, `activity`, `metrics`, `contribution-types`, `monthly-activity`, `top-languages`, `projects`, `hero`)
   are referenced from the repo's own `main` via `raw.githubusercontent.com` — no
-  third-party render service, zero external requests at render time.
+  third-party render service, zero external requests at render time. Each ships as
+  four files (light/dark × desktop/mobile), all committed here; see *Four variants
+  per card* below.
 - **Contribution snake** is committed to `main` and referenced from `main`.
 - **Project covers** are referenced from the portfolio site
   (`nikitaboyarkin.github.io/images/*`), not copied here: the site owns the art, so
@@ -90,19 +96,74 @@ must stay offline). CI runs the same suite with `pytest --cov=scripts`.
 
 ## Palette
 
-Single brand palette — 60 / 30 / 10 by area:
+Two themes, one 3-token brand. 60 / 30 / 10 by area in each:
 
-| Token | Hex | Share | Role |
-|---|---|---|---|
-| `BG` / `SURFACE` | `#f8f2da` | 60% | background, card surfaces (cream) |
-| `ACCENT` | `#fe4e02` | 30% | primary data, actions (orange) |
-| `TEXT_MAIN` | `#1400c3` | 10% | text, highlights (deep blue) |
+| Token | Light | Dark | Share | Role |
+|---|---|---|---|---|
+| `BG` / `SURFACE` | `#f8f2da` | `#0b0a1a` | 60% | card surface |
+| `ACCENT` | `#fe4e02` | `#fe4e02` | 30% | primary data, actions (orange) |
+| `TEXT_MAIN` | `#1400c3` | `#f8f2da` | 10% | text, highlights |
 
-Defined once in `scripts/build_profile.py`. Secondary tones are **opacity on
-these three tokens** — `MUTED_OP` (secondary text), `FAINT_OP` (gridlines,
-baselines, empty bars/tiles), `GHOST_OP` (the `Other` language slice) — never
-new hex values, so the rendered cards stay exactly 3 colors. One deliberate
-exception is semantic and kept: GitHub linguist colors in `top-languages.svg`.
+The two themes swap surfaces and ink: cream is the light background *and* the dark
+text, deep blue is the light text *and* the dark background, and the orange accent
+never moves. That keeps a profile row from flashing a cream band inside a dark
+theme while still reading as the same three colours.
+
+Both live in `PALETTES` in `scripts/build_profile.py`; builders read the active
+tokens through `use_palette(...)`, which restores the previous set in `finally` so
+a raise mid-card cannot leak a dark palette into the next file. Secondary tones
+are **opacity on the three tokens** — `MUTED_OP`, `FAINT_OP`, `GHOST_OP` — and are
+palette-scoped, because `0.14` of cream over a near-black field is a gridline
+nobody can see. One deliberate exception is semantic and kept: GitHub linguist
+colours in `top-languages.svg`.
+
+## Four variants per card, and why
+
+GitHub serves a card as an `<img>`, so nothing inside the SVG can react to the
+reader's theme or viewport — the CSS in it never sees the page. `<picture>` moves
+that choice into the browser, which is the only place that knows both facts:
+
+| File | Selected by |
+|---|---|
+| `<card>-mobile-dark.svg` | `(max-width: 600px) and (prefers-color-scheme: dark)` |
+| `<card>-mobile.svg` | `(max-width: 600px)` |
+| `<card>-dark.svg` | `(prefers-color-scheme: dark)` |
+| `<card>.svg` | fallback `<img>` |
+
+Source order is load-bearing — first match wins, so narrow+dark precedes narrow,
+which precedes dark. The list lives in `CARD_VARIANTS` and drives the build, the
+README markup (`card_picture_html`) and the audit gate together.
+
+The mobile numbers the layout is built to: GitHub gives a phone README column
+about 350 px. A desktop card is 495–800 px wide at 11–16 px type, so scaling it
+into that column lands text at 4.8–7 px. Every mobile variant is re-composed to
+**≤380 px wide at ≥11 px type** instead, and `test_mobile_variants_are_narrow_enough_and_still_legible`
+holds both bounds.
+
+Mobile keeps the same cards, not fewer: `stats` reflows 3×2 to 2×3, `projects`
+wraps its legend to two rows, `metrics` keeps the whole year as smaller tiles plus
+a less-to-more legend, and `monthly-activity` drops the per-bar number (a
+three-digit label at a 27 px pitch collides with its neighbour) while the values
+stay in the `<title>` tooltips. Only `metrics` changes height, because nothing
+pins it in the README; `stats` keeps 195 px because its `<img>` does.
+
+`hero` at phone width drops the pixel terminal entirely: a 3× glyph grid scaled to
+360 px is texture, not a query. The code strip stays as a motif.
+
+### Generated README blocks
+
+The card markup is written by the generator, not by hand — 32 files and 32
+`srcset` lines drift the moment one is edited. Three marker pairs carry it:
+
+| Marker | Contents |
+|---|---|
+| `<!-- HERO:START/END -->` | the header banner `<picture>` |
+| `<!-- CARDS:START/END -->` | the six activity cards, in `ACTIVITY_CARDS` order |
+| `<!-- TEXT-VERSION:START/END -->` | the numbers as prose, from the same `days` |
+
+`_replace_marker_block` swaps each one on every refresh and leaves the file
+untouched when the markers are gone (so a hand-deleted marker does not silently
+drop the section — the audit catches the missing text version instead).
 
 ## All Projects — tiered catalogue
 

@@ -113,6 +113,128 @@ MUTED_OP = "0.62"  # secondary text — blue @62% over cream
 FAINT_OP = "0.14"  # gridlines, baselines, empty tracks/tiles — blue @14%
 GHOST_OP = "0.45"  # neutral "Other" slice — blue @45%
 
+# GitHub renders a card as an <img>, so the SVG is the only thing that can react to
+# the reader's theme. One card therefore ships four files — {light,dark} x
+# {desktop,mobile} — and README picks one per media query. The brand stays exactly
+# three colours in both themes: the surfaces and the text trade places, the orange
+# accent never moves.
+#
+# Opacities are palette-scoped too: 0.14 of cream over a near-black field is a
+# gridline nobody can see, so the dark theme raises it. Values are strings because
+# they are interpolated straight into fill-opacity='...'.
+PALETTES: dict[str, dict[str, str]] = {
+    "light": {
+        "bg": "#f8f2da",
+        "surface": "#f8f2da",
+        "accent": "#fe4e02",
+        "text": "#1400c3",
+        "muted": "0.62",
+        "faint": "0.14",
+        "ghost": "0.45",
+    },
+    "dark": {
+        # Deep blue-black rather than GitHub's neutral #0d1117: the card keeps the
+        # brand's blue field, so a cream-on-blue profile row does not flash white.
+        "bg": "#0b0a1a",
+        "surface": "#0b0a1a",
+        "accent": "#fe4e02",
+        "text": "#f8f2da",
+        "muted": "0.72",
+        "faint": "0.22",
+        "ghost": "0.55",
+    },
+}
+
+# Layouts share a height with their desktop twin on purpose. README pins one
+# `height=` per card; a mobile variant with a different aspect would be letterboxed
+# by that attribute, so mobile reflows into the same box instead of growing taller.
+DESKTOP = "desktop"
+MOBILE = "mobile"
+
+# (filename suffix, palette, layout) for every card, in the order sources are
+# declared. First match wins in <picture>, so narrow + dark comes before narrow.
+CARD_VARIANTS: tuple[tuple[str, str, str], ...] = (
+    ("-mobile-dark", "dark", MOBILE),
+    ("-mobile", "light", MOBILE),
+    ("-dark", "dark", DESKTOP),
+    ("", "light", DESKTOP),
+)
+
+# Every card that ships four variants. One list feeds the build, the audit gate and
+# the README contract, so a card cannot be half-published: add a stem here and all
+# four files, both README sources and the audit check follow.
+CARD_STEMS: tuple[str, ...] = (
+    "hero",
+    "stats",
+    "activity",
+    "metrics",
+    "contribution-types",
+    "monthly-activity",
+    "top-languages",
+    "projects",
+)
+
+
+def card_filenames() -> list[str]:
+    """Every generated card file, in <picture> source order per card."""
+    return [f"{stem}{suffix}.svg" for stem in CARD_STEMS for suffix, _, _ in CARD_VARIANTS]
+
+
+def render_card_variants(name: str, build) -> dict[str, str]:
+    """Render one card in all four variants: {filename: svg}.
+
+    ``build(layout)`` renders the card; it is called inside the palette context so
+    the builders can keep reading the module colour tokens directly. A raise inside
+    one variant propagates — a half-published card (light desktop, no dark) is the
+    failure this whole layer exists to prevent.
+    """
+    stem = name.removesuffix(".svg")
+    out: dict[str, str] = {}
+    for suffix, palette, layout in CARD_VARIANTS:
+        with use_palette(palette):
+            out[f"{stem}{suffix}.svg"] = build(layout)
+    return out
+
+
+class _UsePalette:
+    """Swap the module-level colour tokens for the duration of one card build.
+
+    The builders read BG / TEXT_MAIN / MUTED_OP directly, which keeps sixteen
+    f-strings free of a palette argument. Mutating module state is only safe
+    because every build goes through this context manager and the previous tokens
+    are restored in `finally` — a raise mid-build must not leave the next card dark.
+    """
+
+    def __init__(self, name: str) -> None:
+        if name not in PALETTES:
+            raise ValueError(f"unknown palette {name!r}; expected one of {sorted(PALETTES)}")
+        self.name = name
+        self._previous: tuple[str, ...] | None = None
+
+    def __enter__(self) -> dict[str, str]:
+        global BG, SURFACE, ACCENT, TEXT_MAIN, MUTED_OP, FAINT_OP, GHOST_OP
+        self._previous = (BG, SURFACE, ACCENT, TEXT_MAIN, MUTED_OP, FAINT_OP, GHOST_OP)
+        spec = PALETTES[self.name]
+        BG = spec["bg"]
+        SURFACE = spec["surface"]
+        ACCENT = spec["accent"]
+        TEXT_MAIN = spec["text"]
+        MUTED_OP = spec["muted"]
+        FAINT_OP = spec["faint"]
+        GHOST_OP = spec["ghost"]
+        return spec
+
+    def __exit__(self, *exc_info: object) -> None:
+        global BG, SURFACE, ACCENT, TEXT_MAIN, MUTED_OP, FAINT_OP, GHOST_OP
+        if self._previous is not None:
+            BG, SURFACE, ACCENT, TEXT_MAIN, MUTED_OP, FAINT_OP, GHOST_OP = self._previous
+
+
+def use_palette(name: str) -> _UsePalette:
+    """Context manager: render the enclosed card in `name`'s palette."""
+    return _UsePalette(name)
+
+
 # Browsers parse a served .svg as XML: a root element outside this namespace is
 # not an SVG document, and the card renders as a broken image whose alt text leaks.
 SVG_NS = "http://www.w3.org/2000/svg"
@@ -194,7 +316,7 @@ def _pixel_text(line: str) -> str:
     return "".join(d)
 
 
-def build_hero_svg() -> str:
+def build_hero_svg(layout: str = DESKTOP) -> str:
     """Branded header band: name, role, one-line pitch, animated pixel terminal.
 
     Vector-only and self-hosted. The reference profile opens with an 820x250
@@ -205,7 +327,16 @@ def build_hero_svg() -> str:
     cursor and a stepped progress bar: the work the profile claims to do, drawn
     rather than asserted. It shows no result number, so the header cannot carry an
     unlinked metric.
+
+    At 360 px the desktop composition is unreadable — a 3x glyph grid scaled to
+    phone width is texture, not a query — so the mobile band drops the pixel
+    terminal and spends the height on the pitch. The code strip survives as a
+    motif: three dots and four bar lines, which is what a terminal looks like at
+    that size anyway.
     """
+    if layout == MOBILE:
+        return _build_hero_mobile()
+
     W, H = 800, 220
     alt = f"{HERO_NAME} — {HERO_ROLE}. {HERO_TAGLINE[0]} {HERO_TAGLINE[1]}"
     desc = (
@@ -244,6 +375,50 @@ def build_hero_svg() -> str:
       <rect class='hero-cursor' x='651' y='127' width='9' height='15' fill='{ACCENT}'/>
       <rect x='516' y='156' width='152' height='8' fill='{TEXT_MAIN}' fill-opacity='{FAINT_OP}'/>
       <rect class='hero-bar' x='516' y='156' width='152' height='8' fill='{ACCENT}'/>
+    </svg>
+    """
+    return textwrap.dedent(svg).strip() + "\n"
+
+
+def _build_hero_mobile() -> str:
+    """360x220 hero: same words, same height, no pixel terminal."""
+    W, H = 360, 220
+    alt = f"{HERO_NAME} — {HERO_ROLE}. {HERO_TAGLINE[0]} {HERO_TAGLINE[1]}"
+    desc = (
+        "Header banner: name, role, a one-line positioning statement, and a code "
+        "strip standing in for the terminal panel."
+    )
+    tagline = "".join(
+        f"      <text x='16' y='{102 + i * 18}' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' "
+        f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px'>{_esc(line)}</text>\n"
+        for i, line in enumerate(HERO_TAGLINE)
+    )
+    # Four bar lines of decreasing width: the silhouette of a query without the
+    # glyph grid that would only be legible at desktop scale.
+    bars = ""
+    for i, width in enumerate((150, 196, 118, 92)):
+        bars += (
+            f"      <rect x='28' y='{176 + i * 11}' width='{width}' height='3' rx='1.5' "
+            f"fill='{TEXT_MAIN}' fill-opacity='{FAINT_OP}'/>\n"
+        )
+    svg = f"""\
+    <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}' height='{H}'
+         role='img' aria-label='{_esc(alt)}'>
+      <title>{_esc(alt)}</title>
+      <desc>{_esc(desc)}</desc>{HERO_TERMINAL_STYLE}
+      <rect fill='{BG}' width='{W}' height='{H}' rx='8'/>
+      <text x='16' y='40' fill='{TEXT_MAIN}' font-family='Segoe UI, Ubuntu, sans-serif'
+            font-size='22px' font-weight='800' letter-spacing='0.6'>{_esc(HERO_NAME)}</text>
+      <text x='16' y='62' fill='{TEXT_MAIN}' font-family='Segoe UI, Ubuntu, sans-serif'
+            font-size='11px' font-weight='700' letter-spacing='1.6'>{_esc(HERO_ROLE)}</text>
+      <line x1='16' y1='74' x2='344' y2='74' stroke='{TEXT_MAIN}' stroke-opacity='{FAINT_OP}' stroke-width='1'/>
+{tagline}      <text x='16' y='140' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}'
+            font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px' font-weight='600'>{_esc(HERO_STRIP)}</text>
+      <rect x='16' y='158' width='328' height='50' fill='none' stroke='{TEXT_MAIN}' stroke-opacity='{FAINT_OP}' stroke-width='1'/>
+      <rect x='24' y='164' width='6' height='6' fill='{ACCENT}'/>
+      <rect x='34' y='164' width='6' height='6' fill='{TEXT_MAIN}' fill-opacity='{GHOST_OP}'/>
+      <rect x='44' y='164' width='6' height='6' fill='{TEXT_MAIN}' fill-opacity='{GHOST_OP}'/>
+{bars}      <rect class='hero-cursor' x='126' y='198' width='2' height='8' fill='{ACCENT}'/>
     </svg>
     """
     return textwrap.dedent(svg).strip() + "\n"
@@ -438,7 +613,23 @@ def compute_streaks(days: list[dict]) -> tuple[int, int, int]:
     return total, current, longest
 
 
-def build_stats_svg(user_data: dict, total: int, current: int, longest: int) -> str:
+STAT_LABELS = (
+    "Contributions",
+    "Public Repos",
+    "Followers",
+    "Current Streak",
+    "Longest Streak",
+    "Active Since",
+)
+
+
+def build_stats_svg(
+    user_data: dict,
+    total: int,
+    current: int,
+    longest: int,
+    layout: str = DESKTOP,
+) -> str:
     user = user_data["user"]
     public_repos = user["repositories"]["totalCount"]
     followers = user["followers"]["totalCount"]
@@ -446,51 +637,68 @@ def build_stats_svg(user_data: dict, total: int, current: int, longest: int) -> 
     # not the year of the first contribution — so it reflects "on GitHub since".
     active_since = datetime.fromisoformat(user["createdAt"].replace("Z", "+00:00")).year
 
-    W, H = 495, 195
+    values = (total, public_repos, followers, current, longest, active_since)
+
+    # Six numbers in one box. Desktop is 3x2 at 495 px; the phone grid is 2x3 in
+    # the same 195 px height, with the type pulled down to 22 px so a two-column
+    # cell still fits. Nothing is dropped on mobile — the card loses columns, not
+    # facts — because these six numbers are the whole point of the card.
+    if layout == MOBILE:
+        W, H, rx = 360, 195, 6
+        cols, cell_w = 2, 180
+        row_tops = (54, 98, 142)
+        label_fs, value_fs, value_dy = 11, 22, 24
+        title_fs, title_y = 14, 26
+        footer_fs, footer_y = 11, 186
+    else:
+        W, H, rx = 495, 195, 4.5
+        cols, cell_w = 3, 165
+        row_tops = (55, 118)
+        label_fs, value_fs, value_dy = 13, 30, 28
+        title_fs, title_y = 16, 32
+        footer_fs, footer_y = 12, 182
+
+    cells = ""
+    for i, (label, value) in enumerate(zip(STAT_LABELS, values)):
+        col, row = i % cols, i // cols
+        cells += (
+            f"        <g transform='translate({col * cell_w}, {row_tops[row]})'>\n"
+            f"          <text x='{cell_w / 2}' y='0' text-anchor='middle' fill='{TEXT_MAIN}' "
+            f"fill-opacity='{MUTED_OP}' font-family='\"Segoe UI\", Ubuntu, sans-serif' "
+            f"font-size='{label_fs}px' font-weight='400'>{label}</text>\n"
+            f"          <text x='{cell_w / 2}' y='{value_dy}' text-anchor='middle' fill='{TEXT_MAIN}' "
+            f"font-family='\"Segoe UI\", Ubuntu, sans-serif' font-size='{value_fs}px' "
+            f"font-weight='700'>{value}</text>\n"
+            f"        </g>\n"
+        )
+
     svg = f"""\
     <svg xmlns='http://www.w3.org/2000/svg' style='isolation: isolate' viewBox='0 0 {W} {H}' width='{W}px' height='{H}px'>
       <defs>
-        <clipPath id='rs'><rect width='{W}' height='{H}' rx='4.5'/></clipPath>
+        <clipPath id='rs'><rect width='{W}' height='{H}' rx='{rx}'/></clipPath>
       </defs>
       <g clip-path='url(#rs)'>
         <rect fill='{SURFACE}' width='{W}' height='{H}'/>
-        <text x='247.5' y='32' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='16px' font-weight='400'>{_esc(USER)}'s GitHub Stats</text>
-        <g transform='translate(0, 55)'>
-          <text x='82.5' y='0' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='13px' font-weight='400'>Contributions</text>
-          <text x='82.5' y='28' text-anchor='middle' fill='{TEXT_MAIN}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='30px' font-weight='700'>{total}</text>
-        </g>
-        <g transform='translate(165, 55)'>
-          <text x='82.5' y='0' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='13px' font-weight='400'>Public Repos</text>
-          <text x='82.5' y='28' text-anchor='middle' fill='{TEXT_MAIN}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='30px' font-weight='700'>{public_repos}</text>
-        </g>
-        <g transform='translate(330, 55)'>
-          <text x='82.5' y='0' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='13px' font-weight='400'>Followers</text>
-          <text x='82.5' y='28' text-anchor='middle' fill='{TEXT_MAIN}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='30px' font-weight='700'>{followers}</text>
-        </g>
-        <g transform='translate(0, 118)'>
-          <text x='82.5' y='0' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='13px' font-weight='400'>Current Streak</text>
-          <text x='82.5' y='28' text-anchor='middle' fill='{TEXT_MAIN}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='30px' font-weight='700'>{current}</text>
-        </g>
-        <g transform='translate(165, 118)'>
-          <text x='82.5' y='0' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='13px' font-weight='400'>Longest Streak</text>
-          <text x='82.5' y='28' text-anchor='middle' fill='{TEXT_MAIN}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='30px' font-weight='700'>{longest}</text>
-        </g>
-        <g transform='translate(330, 118)'>
-          <text x='82.5' y='0' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='13px' font-weight='400'>Active Since</text>
-          <text x='82.5' y='28' text-anchor='middle' fill='{TEXT_MAIN}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='30px' font-weight='700'>{active_since}</text>
-        </g>
-        <text x='247.5' y='182' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='12px' font-weight='400'>Last updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</text>
+        <text x='{W / 2}' y='{title_y}' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='{title_fs}px' font-weight='400'>{_esc(USER)}'s GitHub Stats</text>
+{cells}        <text x='{W / 2}' y='{footer_y}' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='{footer_fs}px' font-weight='400'>Last updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</text>
       </g>
     </svg>
     """
     return textwrap.dedent(svg).strip() + "\n"
 
 
-def build_activity_svg(days: list[dict]) -> str:
+def build_activity_svg(days: list[dict], layout: str = DESKTOP) -> str:
     tail = days[-30:]
-    W, H = 800, 140
-    pad_left, pad_right = 40, 20
-    pad_top, pad_bottom = 30, 30
+    if layout == MOBILE:
+        W, H = 360, 140
+        pad_left, pad_right = 16, 16
+        pad_top, pad_bottom = 34, 30
+        title_fs, title_y, date_fs = 12, 18, 11
+    else:
+        W, H = 800, 140
+        pad_left, pad_right = 40, 20
+        pad_top, pad_bottom = 30, 30
+        title_fs, title_y, date_fs = 15, 20, 12
     chart_w = W - pad_left - pad_right
     chart_h = H - pad_top - pad_bottom
     n = len(tail)
@@ -513,19 +721,26 @@ def build_activity_svg(days: list[dict]) -> str:
     svg = f"""\
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}px' height='{H}px'>
       <rect fill='{BG}' width='{W}' height='{H}'/>
-      <text x='{W / 2}' y='20' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='15px' font-weight='400'>Last 30 Days Activity</text>
+      <text x='{W / 2}' y='{title_y}' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='{title_fs}px' font-weight='400'>Last 30 Days Activity</text>
       <polyline points='{polyline}' fill='none' stroke='{ACCENT}' stroke-width='2' stroke-linecap='round' stroke-linejoin='round' opacity='0.8'/>
-    {circles}  <text x='{pad_left}' y='{H - 8}' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='12px'>{_esc(tail[0]["date"]) if tail else ""}</text>
-      <text x='{W - pad_right}' y='{H - 8}' text-anchor='end' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='12px'>{_esc(tail[-1]["date"]) if tail else ""}</text>
+    {circles}  <text x='{pad_left}' y='{H - 8}' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='{date_fs}px'>{_esc(tail[0]["date"]) if tail else ""}</text>
+      <text x='{W - pad_right}' y='{H - 8}' text-anchor='end' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='{date_fs}px'>{_esc(tail[-1]["date"]) if tail else ""}</text>
     </svg>
     """
     return textwrap.dedent(svg).strip() + "\n"
 
 
-def build_contribution_types_svg(items: list[tuple[str, int]]) -> str:
+def build_contribution_types_svg(items: list[tuple[str, int]], layout: str = DESKTOP) -> str:
     """Horizontal bars: how the year's contributions break down by type."""
-    W, H = 495, 195
-    bar_x, bar_w, bar_h = 150, 270, 14
+    if layout == MOBILE:
+        W, H = 360, 195
+        label_x, bar_x, bar_w = 16, 104, 196
+        label_fs, value_fs, title_fs = 11, 12, 14
+    else:
+        W, H = 495, 195
+        label_x, bar_x, bar_w = 24, 150, 270
+        label_fs, value_fs, title_fs = 13, 14, 16
+    bar_h = 14
     row_y0, step = 62, 30
     max_val = max((v for _, v in items), default=0) or 1
     rows = ""
@@ -535,33 +750,46 @@ def build_contribution_types_svg(items: list[tuple[str, int]]) -> str:
         # renders as an empty track and the card reads as missing data.
         w = max((value / max_val) * bar_w, 4.0) if value else 0.0
         rows += (
-            f"    <text x='24' y='{y + 4}' fill='{TEXT_MAIN}' "
-            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>{_esc(label)}</text>\n"
+            f"    <text x='{label_x}' y='{y + 4}' fill='{TEXT_MAIN}' "
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{label_fs}px'>{_esc(label)}</text>\n"
             f"    <rect x='{bar_x}' y='{y - bar_h + 3}' width='{bar_w}' height='{bar_h}' "
             f"rx='3' fill='{TEXT_MAIN}' fill-opacity='{FAINT_OP}'/>\n"
             f"    <rect x='{bar_x}' y='{y - bar_h + 3}' width='{w:.1f}' height='{bar_h}' "
             f"rx='3' fill='{ACCENT}'><title>{_esc(label)}: {value}</title></rect>\n"
             f"    <text x='{bar_x + bar_w + 10}' y='{y + 4}' fill='{TEXT_MAIN}' "
-            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='14px' font-weight='700'>{value}</text>\n"
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{value_fs}px' font-weight='700'>{value}</text>\n"
         )
     svg = f"""\
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}px' height='{H}px'>
       <rect fill='{BG}' width='{W}' height='{H}' rx='6'/>
-      <text x='{W / 2}' y='30' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='16px' font-weight='400'>{_esc(USER)}'s Contribution Types</text>
+      <text x='{W / 2}' y='30' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='{title_fs}px' font-weight='400'>{_esc(USER)}'s Contribution Types</text>
     {rows}  <text x='{W / 2}' y='{H - 10}' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Last updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</text>
     </svg>
     """
     return textwrap.dedent(svg).strip() + "\n"
 
 
-def build_monthly_activity_svg(days: list[dict]) -> str:
-    """Vertical bars: contributions aggregated by month (last 12 months)."""
+def build_monthly_activity_svg(days: list[dict], layout: str = DESKTOP) -> str:
+    """Vertical bars: contributions aggregated by month (last 12 months).
+
+    Mobile keeps all twelve months but drops the number printed above each bar:
+    a three-digit label at a 27 px pitch collides with its neighbour. The values
+    stay in the per-bar <title> tooltips, and the annual total is on stats.svg.
+    """
     totals: dict[str, int] = {}
     for d in days:
         totals[d["date"][:7]] = totals.get(d["date"][:7], 0) + d["contributionCount"]
     months = sorted(totals)[-12:]
-    W, H = 800, 198
-    pad_left, pad_right, pad_top, pad_bottom = 60, 20, 58, 40
+    if layout == MOBILE:
+        W, H = 360, 198
+        pad_left, pad_right, pad_top, pad_bottom = 12, 12, 58, 40
+        title_fs, label_fs = 14, 11
+        show_values = False
+    else:
+        W, H = 800, 198
+        pad_left, pad_right, pad_top, pad_bottom = 60, 20, 58, 40
+        title_fs, label_fs = 16, 12
+        show_values = True
     chart_w, chart_h = W - pad_left - pad_right, H - pad_top - pad_bottom
     n = len(months) or 1
     max_val = max((totals[m] for m in months), default=0) or 1
@@ -578,10 +806,13 @@ def build_monthly_activity_svg(days: list[dict]) -> str:
             f"    <rect x='{x:.1f}' y='{y:.1f}' width='{bar_w:.1f}' height='{h:.1f}' rx='2' "
             f"fill='{ACCENT}'><title>{_esc(m)}: {value} contributions</title></rect>\n"
             f"    <text x='{x + bar_w / 2:.1f}' y='{pad_top + chart_h + 16}' text-anchor='middle' "
-            f"fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px'>{label}</text>\n"
-            f"    <text x='{x + bar_w / 2:.1f}' y='{y - 5:.1f}' text-anchor='middle' "
-            f"fill='{TEXT_MAIN}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px'>{value}</text>\n"
+            f"fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='{label_fs}px'>{label}</text>\n"
         )
+        if show_values:
+            bars += (
+                f"    <text x='{x + bar_w / 2:.1f}' y='{y - 5:.1f}' text-anchor='middle' "
+                f"fill='{TEXT_MAIN}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='{label_fs}px'>{value}</text>\n"
+            )
     baseline = (
         f"    <line x1='{pad_left}' y1='{pad_top + chart_h}' x2='{W - pad_right}' "
         f"y2='{pad_top + chart_h}' stroke='{TEXT_MAIN}' stroke-opacity='{FAINT_OP}' stroke-width='1'/>\n"
@@ -589,23 +820,42 @@ def build_monthly_activity_svg(days: list[dict]) -> str:
     svg = f"""\
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}px' height='{H}px'>
       <rect fill='{BG}' width='{W}' height='{H}' rx='6'/>
-      <text x='{W / 2}' y='28' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='16px' font-weight='400'>{_esc(USER)}'s Monthly Contributions (last 12 months)</text>
+      <text x='{W / 2}' y='28' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='{title_fs}px' font-weight='400'>{_esc(USER)}'s Monthly Contributions (last 12 months)</text>
     {baseline}{bars}  <text x='{W / 2}' y='{H - 8}' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Last updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</text>
     </svg>
     """
     return textwrap.dedent(svg).strip() + "\n"
 
 
-def build_metrics_svg(days: list[dict]) -> str:
+def build_metrics_svg(days: list[dict], layout: str = DESKTOP) -> str:
     """Slim self-hosted contribution map — replaces the lowlighter/metrics card.
 
     A compact year heatmap (~371 cells), small enough to stay well under the
     <=80 KB budget and to render with zero external requests. Headline totals
     live in stats.svg only, so the same numbers are never repeated here.
+
+    Mobile keeps the whole year rather than cropping to a few months: a 53x7 grid
+    can only fit 360 px by shrinking the tile, and a dense field of small tiles is
+    exactly how GitHub draws its own calendar on a phone. Individual days stop
+    being countable at that size, so a less-to-more legend carries the scale.
     """
-    W, H = 800, 230
-    cell, gap = 11, 3
-    pad_left, pad_top = 40, 72
+    if layout == MOBILE:
+        # 150 px, not the desktop card's 230: at phone width a 53x7 grid is a
+        # 45 px band whether the box is tall or short, and leaving it inside a
+        # 230 px card read as a broken render. Unlike stats — whose README <img>
+        # pins height="195" — nothing pins this card's height, so it can be the
+        # size of its content.
+        W, H = 360, 150
+        cell, gap = 5.0, 1.4
+        pad_left, pad_top = 10, 40
+        title_fs, footer_fs = 14, 11
+        legend = True
+    else:
+        W, H = 800, 230
+        cell, gap = 11, 3
+        pad_left, pad_top = 40, 72
+        title_fs, footer_fs = 16, 11
+        legend = False
     weeks = [days[i : i + 7] for i in range(0, len(days), 7)]
     max_count = max((d["contributionCount"] for d in days), default=0) or 1
     rects = ""
@@ -621,14 +871,36 @@ def build_metrics_svg(days: list[dict]) -> str:
             else:
                 fill = f"fill='{TEXT_MAIN}' fill-opacity='{FAINT_OP}'"
             rects += (
-                f"    <rect x='{x}' y='{y}' width='{cell}' height='{cell}' rx='2' "
+                f"    <rect x='{x}' y='{y}' width='{cell:g}' height='{cell:g}' rx='{min(2, cell / 2):g}' "
                 f"{fill}><title>{_esc(day['date'])}: {count} contributions</title></rect>\n"
             )
+    legend_svg = ""
+    if legend:
+        # Four swatches on the same ramp the tiles use, so the legend cannot drift
+        # from the map it explains.
+        swatch_y = pad_top + 7 * (cell + gap) + 18
+        box = cell * 2
+        swatches = ""
+        for i, op in enumerate((FAINT_OP, "0.45", "0.75", "1.00")):
+            colour = TEXT_MAIN if op == FAINT_OP else ACCENT
+            swatches += (
+                f"      <rect x='{W - 96 + i * (box + 4):g}' y='{swatch_y:g}' width='{box:g}' "
+                f"height='{box:g}' rx='1.5' fill='{colour}' fill-opacity='{op}'/>\n"
+            )
+        legend_svg = (
+            f"      <text x='{W - 104:g}' y='{swatch_y + box / 2 + 4:g}' text-anchor='end' "
+            f"fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' "
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{footer_fs}px'>Less</text>\n"
+            f"{swatches}"
+            f"      <text x='{W - 10:g}' y='{swatch_y + box / 2 + 4:g}' text-anchor='end' "
+            f"fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' "
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{footer_fs}px'>More</text>\n"
+        )
     svg = f"""\
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}px' height='{H}px'>
       <rect fill='{BG}' width='{W}' height='{H}' rx='6'/>
-      <text x='{W / 2}' y='28' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='16px' font-weight='400'>{_esc(USER)}'s Contribution Map</text>
-    {rects}  <text x='{W / 2}' y='{H - 10}' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='11px'>Last updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</text>
+      <text x='{W / 2}' y='28' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='{title_fs}px' font-weight='400'>{_esc(USER)}'s Contribution Map</text>
+    {rects}{legend_svg}  <text x='{W / 2}' y='{H - 10}' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='"Segoe UI", Ubuntu, sans-serif' font-size='{footer_fs}px'>Last updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</text>
     </svg>
     """
     return textwrap.dedent(svg).strip() + "\n"
@@ -697,11 +969,25 @@ def _clamp_note(text: str, limit: int) -> str:
     return (head[:cut] if cut > 0 else head).rstrip(" ,;—-") + "\u2026"
 
 
-def build_top_languages_svg(langs: list[tuple[str, int, str]]) -> str:
+def build_top_languages_svg(langs: list[tuple[str, int, str]], layout: str = DESKTOP) -> str:
     import math
 
-    W, H = 460, 258
-    cx, cy, R, sw = 104, 132, 60, 19
+    if layout == MOBILE:
+        W, H = 360, 258
+        cx, cy, R, sw = 71, 132, 45, 14
+        legend_x, label_x, pct_x = 128, 144, 348
+        name_fs, pct_fs, title_fs = 11, 11, 14
+        legend_y0, legend_step = 62, 19
+        swatch, center_fs, center_pct_fs = 10, 12, 11
+        center_limit = 9
+    else:
+        W, H = 460, 258
+        cx, cy, R, sw = 104, 132, 60, 19
+        legend_x, label_x, pct_x = 196, 215, W - 18
+        name_fs, pct_fs, title_fs = 13, 13, 16
+        legend_y0, legend_step = 56, 19
+        swatch, center_fs, center_pct_fs = 12, 14, 13
+        center_limit = 11
     circumference = 2 * math.pi * R
     total = sum(s for _, s, _ in langs) or 1
 
@@ -730,26 +1016,26 @@ def build_top_languages_svg(langs: list[tuple[str, int, str]]) -> str:
 
     legend = ""
     for i, (name, size, color, alpha) in enumerate(rows):
-        ly = 56 + i * 19
+        ly = legend_y0 + i * legend_step
         pct = size / total * 100
         legend += (
-            f"    <rect x='196' y='{ly - 10}' width='12' height='12' rx='2' fill='{_esc(color)}' "
+            f"    <rect x='{legend_x}' y='{ly - swatch + 2}' width='{swatch}' height='{swatch}' rx='2' fill='{_esc(color)}' "
             f"fill-opacity='{alpha}' "
             f"stroke='{TEXT_MAIN}' stroke-opacity='0.25' stroke-width='0.5'/>\n"
-            f"    <text x='215' y='{ly}' fill='{TEXT_MAIN}' "
-            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>{_esc(name)}</text>\n"
-            f"    <text x='{W - 18}' y='{ly}' text-anchor='end' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' "
-            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>{pct:.1f}%</text>\n"
+            f"    <text x='{label_x}' y='{ly}' fill='{TEXT_MAIN}' "
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{name_fs}px'>{_esc(name)}</text>\n"
+            f"    <text x='{pct_x}' y='{ly}' text-anchor='end' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' "
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{pct_fs}px'>{pct:.1f}%</text>\n"
         )
 
     center = ""
     if rows:
         center = (
             f"    <text x='{cx}' y='{cy - 4}' text-anchor='middle' fill='{TEXT_MAIN}' "
-            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='14px' "
-            f"font-weight='700'>{_esc(_truncate(rows[0][0], 11))}</text>\n"
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{center_fs}px' "
+            f"font-weight='700'>{_esc(_truncate(rows[0][0], center_limit))}</text>\n"
             f"    <text x='{cx}' y='{cy + 15}' text-anchor='middle' fill='{TEXT_MAIN}' "
-            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px' "
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{center_pct_fs}px' "
             f"font-weight='700'>{rows[0][1] / total * 100:.0f}%</text>\n"
         )
 
@@ -757,7 +1043,7 @@ def build_top_languages_svg(langs: list[tuple[str, int, str]]) -> str:
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}px' height='{H}px'>
       <rect fill='{BG}' width='{W}' height='{H}' rx='6'/>
       <text x='{W / 2}' y='30' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}'
-            font-family='Segoe UI, Ubuntu, sans-serif' font-size='16px' font-weight='400'>{_esc(USER)}'s Top Languages</text>
+            font-family='Segoe UI, Ubuntu, sans-serif' font-size='{title_fs}px' font-weight='400'>{_esc(USER)}'s Top Languages</text>
       <g transform='rotate(-90 {cx} {cy})'>
         <circle cx='{cx}' cy='{cy}' r='{R}' fill='none' stroke='{TEXT_MAIN}' stroke-opacity='{FAINT_OP}' stroke-width='{sw}'/>
     {slices}  </g>
@@ -1642,13 +1928,79 @@ LLMS_HEADER_RE = re.compile(
 LLMS_VOLTA_RE = re.compile(r"^## Volta Neobank — (\d+) linked case studies$", re.MULTILINE)
 
 # Claim in docs/development.md and prd-v2 REQ-018: the contribution map stays
-# under 80 KB. Nothing enforced it until this gate.
-ASSET_BUDGET_BYTES = {"metrics.svg": 80 * 1024}
+# under 80 KB. Nothing enforced it until this gate. Every variant is budgeted, not
+# just the desktop-light one: the mobile map carries an extra legend, so it is the
+# largest file of the four.
+ASSET_BUDGET_BYTES = {f"metrics{suffix}.svg": 80 * 1024 for suffix, _, _ in CARD_VARIANTS}
 
 
 def referenced_assets(text: str) -> set[str]:
     """Repo-root assets a markdown file points at, by file name."""
     return set(_RAW_ASSET_RE.findall(text))
+
+
+# Reading numbers back out of a rendered card. stats.svg emits each figure as
+# `><label></text>` followed by `><value></text>` inside one <g>, so the label
+# anchors its own value — no positional guessing.
+_CARD_VALUE_RE = re.compile(r">([^<>]+)</text>\s*<text[^>]*>([^<>]+)</text>")
+TEXT_TOTAL_RE = re.compile(r"(\d+) contributions in the last year")
+TEXT_WEEK_RE = re.compile(r"(\d+) in the last 7 days")
+TEXT_CURRENT_RE = re.compile(r"Current streak (\d+) days")
+TEXT_LONGEST_RE = re.compile(r"longest (\d+) days")
+README_WEEK_RE = re.compile(r"(\d+) contributions in the last 7 days")
+
+
+def card_values(svg: str) -> dict[str, str]:
+    """label -> value for a stats-style card, read from the SVG itself."""
+    return {label.strip(): value.strip() for label, value in _CARD_VALUE_RE.findall(svg)}
+
+
+def _audit_text_version(root: Path, readme: str) -> list[str]:
+    """The prose restatement of the cards must equal the cards.
+
+    Six cards are pictures of numbers. The text version exists so those numbers
+    survive a screen reader; that only holds while the two agree, and they are
+    written by two different code paths from the same `days`. This is the check
+    that keeps them equal after a data refresh.
+    """
+    problems: list[str] = []
+    if TEXT_VERSION_START not in readme:
+        return ["README has no TEXT-VERSION block; the activity numbers are pictures only"]
+    block = readme.split(TEXT_VERSION_START, 1)[1].split(TEXT_VERSION_END, 1)[0]
+
+    if not TEXT_TOTAL_RE.search(block):
+        problems.append("text version states no yearly total")
+    if not TEXT_WEEK_RE.search(block):
+        problems.append("text version states no 7-day total")
+
+    stats_path = root / "stats.svg"
+    if not stats_path.exists():
+        return problems
+    values = card_values(stats_path.read_text(encoding="utf-8"))
+
+    checks = (
+        (TEXT_TOTAL_RE, "Contributions", "yearly total"),
+        (TEXT_CURRENT_RE, "Current Streak", "current streak"),
+        (TEXT_LONGEST_RE, "Longest Streak", "longest streak"),
+    )
+    for pattern, label, what in checks:
+        match = pattern.search(block)
+        card_value = values.get(label)
+        if match and card_value and match.group(1) != card_value:
+            problems.append(
+                f"text version says {what} {match.group(1)}, stats.svg renders {card_value}"
+            )
+
+    # The refresh line is written on every run; the text block only when the cards
+    # are rebuilt. A disagreement means one of them went stale.
+    week_match = TEXT_WEEK_RE.search(block)
+    refresh_match = README_WEEK_RE.search(readme)
+    if week_match and refresh_match and week_match.group(1) != refresh_match.group(1):
+        problems.append(
+            f"text version says {week_match.group(1)} in the last 7 days, "
+            f"the refresh line says {refresh_match.group(1)}"
+        )
+    return problems
 
 
 def audit_repo(root: Path = REPO_ROOT) -> list[str]:
@@ -1676,10 +2028,32 @@ def audit_repo(root: Path = REPO_ROOT) -> list[str]:
         if svg not in referenced and svg not in readme:
             problems.append(f"{svg} is committed but no surface references it")
 
+    # Four variants or none: a card that ships only its desktop-light file renders
+    # as a bright cream band on a dark phone, which is the defect this gate exists
+    # to keep from coming back. Content is parsed too — a truncated or namespaced
+    # wrong file would be published as a broken image, and write_asset's own check
+    # cannot see a file that a checkout or a bad merge damaged.
+    for name in card_filenames():
+        path = root / name
+        if not path.exists():
+            problems.append(f"card variant {name} is missing")
+            continue
+        if name not in referenced:
+            problems.append(f"README never offers {name}; <picture> needs all four variants")
+        try:
+            parsed = ET.fromstring(path.read_text(encoding="utf-8"))
+        except ET.ParseError as exc:
+            problems.append(f"{name} is not well-formed XML: {exc}")
+            continue
+        if parsed.tag != f"{{{SVG_NS}}}svg":
+            problems.append(f"{name} is not a namespaced SVG document")
+
     for name, budget in ASSET_BUDGET_BYTES.items():
         path = root / name
         if path.exists() and path.stat().st_size > budget:
             problems.append(f"{name} is {path.stat().st_size} B, over the {budget} B budget")
+
+    problems.extend(_audit_text_version(root, readme))
 
     header = LLMS_HEADER_RE.search(llms)
     if not header:
@@ -1720,7 +2094,11 @@ def audit_repo(root: Path = REPO_ROOT) -> list[str]:
     return problems
 
 
-def build_projects_svg(registry: dict, stars: dict[str, int] | None = None) -> str:
+def build_projects_svg(
+    registry: dict,
+    stars: dict[str, int] | None = None,
+    layout: str = DESKTOP,
+) -> str:
     """Stacked-track overview card for the All Projects section.
 
     Self-contained and vector-only, like the other cards. It uses the same cream
@@ -1744,8 +2122,18 @@ def build_projects_svg(registry: dict, stars: dict[str, int] | None = None) -> s
         if title
     ]
 
-    W, H = 800, 150
-    bar_x, bar_y, bar_w, bar_h = 20, 84, 760, 30
+    if layout == MOBILE:
+        W, H = 360, 150
+        bar_x, bar_y, bar_w, bar_h = 12, 60, 336, 26
+        header_x, header_y, header_fs = 12, 30, 12
+        legend_cols, legend_step, legend_x0 = 2, 168, 12
+        legend_rows, legend_fs = (100, 122), 11
+    else:
+        W, H = 800, 150
+        bar_x, bar_y, bar_w, bar_h = 20, 84, 760, 30
+        header_x, header_y, header_fs = 24, 37, 16
+        legend_cols, legend_step, legend_x0 = 4, 190, bar_x
+        legend_rows, legend_fs = (131,), 13
     # Cream field #f8f2da (module BG) with blue ink #1400c3 (module TEXT_MAIN):
     # the same pairing as every other README card.
     card_bg, card_ink, card_accent = BG, TEXT_MAIN, ACCENT
@@ -1778,18 +2166,22 @@ def build_projects_svg(registry: dict, stars: dict[str, int] | None = None) -> s
     if active:
         legend = ""
         for i, (track, count) in enumerate(active):
-            lx = bar_x + i * 190
+            # Desktop runs one row of four; mobile wraps to two rows of two, so the
+            # 11 px labels never collide inside a 360 px card.
+            row, col = divmod(i, legend_cols)
+            lx = legend_x0 + col * legend_step
+            ly = legend_rows[row % len(legend_rows)]
             legend += (
-                f"    <rect x='{lx}' y='122' width='11' height='11' rx='2' "
+                f"    <rect x='{lx}' y='{ly - 9}' width='{legend_fs - 2}' height='{legend_fs - 2}' rx='2' "
                 f"fill='{card_accent}' fill-opacity='{tones[i % len(tones)]}'/>\n"
-                f"    <text x='{lx + 17}' y='131' fill='{card_ink}' fill-opacity='{MUTED_OP}' "
-                f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>"
+                f"    <text x='{lx + legend_fs + 4}' y='{ly}' fill='{card_ink}' fill-opacity='{MUTED_OP}' "
+                f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{legend_fs}px'>"
                 f"{_esc(TRACK_PLAIN_LABELS[track])}: {count}</text>\n"
             )
     else:
         legend = (
-            f"    <text x='{bar_x}' y='131' fill='{card_ink}' fill-opacity='{MUTED_OP}' "
-            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>No projects yet</text>\n"
+            f"    <text x='{bar_x}' y='{legend_rows[0]}' fill='{card_ink}' fill-opacity='{MUTED_OP}' "
+            f"font-family='Segoe UI, Ubuntu, sans-serif' font-size='{legend_fs}px'>No projects yet</text>\n"
         )
 
     alt = f"Portfolio overview: {total} projects across {len(active)} tracks"
@@ -1803,8 +2195,8 @@ def build_projects_svg(registry: dict, stars: dict[str, int] | None = None) -> s
          role="img" aria-label='{_esc(alt)}'>
       <title>{_esc(alt)}</title>
       <rect fill='{card_bg}' width='{W}' height='{H}' rx='8'/>
-      <text x='24' y='37' fill='{card_ink}' font-family='Segoe UI, Ubuntu, sans-serif'
-            font-size='16px' font-weight='700' letter-spacing='0.3'>{_esc(header)}</text>
+      <text x='{header_x}' y='{header_y}' fill='{card_ink}' font-family='Segoe UI, Ubuntu, sans-serif'
+            font-size='{header_fs}px' font-weight='700' letter-spacing='0.3'>{_esc(header)}</text>
     {segments}  {legend}    <rect x='{bar_x}' y='{bar_y}' width='{bar_w}' height='{bar_h}'
           rx='4' fill='none' stroke='{card_ink}' stroke-opacity='{FAINT_OP}' stroke-width='1'/>
     </svg>
@@ -1950,6 +2342,120 @@ def _compact_volta_index(cases: list[dict]) -> list[str]:
     return lines
 
 
+def _variant_media(suffix: str) -> str:
+    """The media query that selects one variant, derived from its file suffix."""
+    parts = []
+    if "mobile" in suffix:
+        # 600px is the breakpoint GitHub's own README column crosses; above it the
+        # desktop composition is already at 1:1 and shrinking it would only cost.
+        parts.append("(max-width: 600px)")
+    if "dark" in suffix:
+        parts.append("(prefers-color-scheme: dark)")
+    return " and ".join(parts)
+
+
+def card_picture_html(
+    stem: str, alt: str, *, width: str | None = None, height: int | None = None
+) -> str:
+    """`<picture>` block for one card: four sources, desktop-light as the fallback.
+
+    A single `<img>` cannot react to the reader's theme or viewport — GitHub serves
+    the SVG as an image and the CSS inside it cannot see the page. `<picture>` moves
+    the choice to the browser, which is the only place that knows both facts.
+
+    Source order is load-bearing: the first matching query wins, so narrow+dark is
+    declared before narrow, which is declared before dark. The trailing `<img>`
+    carries the intrinsic attributes and the alt text, so a reader on an old client
+    still gets a working image and a screen reader gets the words.
+    """
+    lines = ["<picture>"]
+    for suffix, _palette, _layout in CARD_VARIANTS:
+        if not suffix:
+            continue
+        lines.append(
+            f'  <source media="{_variant_media(suffix)}" '
+            f'srcset="{RAW_ASSET_PREFIX}{stem}{suffix}.svg" />'
+        )
+    attrs = ""
+    if width is not None:
+        attrs += f' width="{width}"'
+    if height is not None:
+        attrs += f' height="{height}"'
+    lines.append(f'  <img{attrs} src="{RAW_ASSET_PREFIX}{stem}.svg" alt="{_esc(alt)}" />')
+    lines.append("</picture>")
+    return "\n".join(lines)
+
+
+# The activity cards, in the order the section reads them. Alt text is the whole
+# accessible surface for a card, so each line says what the picture argues, not
+# what it contains.
+ACTIVITY_CARDS: tuple[tuple[str, str, dict], ...] = (
+    (
+        "stats",
+        "GitHub stats: total contributions, public repos, followers, current and "
+        "longest streak, and the year the account started",
+        {"height": 195},
+    ),
+    (
+        "top-languages",
+        "Top languages by bytes of public, non-fork code, as a donut with a legend",
+        {},
+    ),
+    (
+        "metrics",
+        "One year of contributions as a calendar heatmap, one tile per day",
+        {},
+    ),
+    (
+        "monthly-activity",
+        "Contributions per month over the last twelve months, as vertical bars",
+        {},
+    ),
+    (
+        "contribution-types",
+        "Contributions by type: commits, pull requests, issues and code reviews",
+        {},
+    ),
+    (
+        "activity",
+        "Contributions per day over the last thirty days, as a line",
+        {},
+    ),
+)
+
+ACTIVITY_CARDS_START = "<!-- CARDS:START -->"
+ACTIVITY_CARDS_END = "<!-- CARDS:END -->"
+
+
+def build_activity_cards_block() -> str:
+    """The six activity cards, each as a theme- and width-aware <picture>."""
+    blocks = []
+    for stem, alt, attrs in ACTIVITY_CARDS:
+        blocks.append('<p align="center">')
+        blocks.append(card_picture_html(stem, alt, **attrs))
+        blocks.append("</p>")
+    return "\n".join(blocks)
+
+
+HERO_CARD_START = "<!-- HERO:START -->"
+HERO_CARD_END = "<!-- HERO:END -->"
+
+
+def build_hero_block() -> str:
+    """The header banner, same contract as every other card."""
+    hero_alt = f"{HERO_NAME} — {HERO_ROLE}. {HERO_TAGLINE[0]} {HERO_TAGLINE[1]}"
+    return '<p align="center">\n' + card_picture_html("hero", hero_alt, width="100%") + "\n</p>"
+
+
+def _replace_marker_block(content: str, start: str, end: str, block: str) -> str:
+    """Swap a marker-delimited block, appending it when the markers are gone."""
+    pattern = re.compile(re.escape(start) + r".*?" + re.escape(end), re.DOTALL)
+    replacement = f"{start}\n{block}\n{end}"
+    if pattern.search(content):
+        return pattern.sub(lambda _: replacement, content)
+    return content
+
+
 def build_projects_block(registry: dict, stars: dict[str, int] | None = None) -> str:
     """Render the marker-inner markdown for the 'All Projects' section.
 
@@ -1975,9 +2481,13 @@ def build_projects_block(registry: dict, stars: dict[str, int] | None = None) ->
     lines: list[str] = ["### 🗂️ All Projects", ""]
     lines.append('<p align="center">')
     lines.append(
-        f'  <img src="{PROJECTS_SVG_URL}" width="100%" '
-        f'alt="Portfolio overview: {_esc(total)} projects across {_esc(track_total)} tracks '
-        f'plus {_esc(len(volta))} Volta Neobank case studies" />'
+        "  "
+        + card_picture_html(
+            "projects",
+            f"Portfolio overview: {total} projects across {track_total} tracks "
+            f"plus {len(volta)} Volta Neobank case studies",
+            width="100%",
+        ).replace("\n", "\n  ")
     )
     lines.append("</p>")
     lines.append("")
@@ -2040,6 +2550,32 @@ def sync_projects_block(content: str, block: str) -> str:
     return content + "\n\n" + replacement + "\n"
 
 
+TEXT_VERSION_START = "<!-- TEXT-VERSION:START -->"
+TEXT_VERSION_END = "<!-- TEXT-VERSION:END -->"
+
+
+def build_text_version_block(days: list[dict]) -> str:
+    """The activity numbers as prose, for screen readers and reader mode.
+
+    Six of the eight cards are pictures of numbers. A picture is not text: it does
+    not survive a screen reader, a text-only client, or Ctrl-F. This block restates
+    the same figures from the same `days` the cards are drawn from, so the two
+    cannot disagree — and the audit gate compares them.
+    """
+    total, current, longest = compute_streaks(days)
+    week = sum(d["contributionCount"] for d in days[-7:])
+    month = sum(d["contributionCount"] for d in days[-30:])
+    active = sum(1 for d in days if d["contributionCount"] > 0)
+    return "\n".join(
+        (
+            "**Activity as text.** "
+            f"{total} contributions in the last year across {active} active days. "
+            f"{week} in the last 7 days, {month} in the last 30. "
+            f"Current streak {current} days, longest {longest} days.",
+        )
+    )
+
+
 def update_readme_refresh_block(
     days: list[dict],
     projects_block: str | None = None,
@@ -2077,6 +2613,17 @@ def update_readme_refresh_block(
         print(f"notes: {exc}; leaving the notes block as-is")
         notes = None
     new_content = render_notes_table(new_content, notes)
+    # Card markup is generated, not hand-maintained: 32 files and 32 srcset lines
+    # drift the moment one is edited by hand, and the audit gate reads this markup.
+    new_content = _replace_marker_block(
+        new_content, HERO_CARD_START, HERO_CARD_END, build_hero_block()
+    )
+    new_content = _replace_marker_block(
+        new_content, ACTIVITY_CARDS_START, ACTIVITY_CARDS_END, build_activity_cards_block()
+    )
+    new_content = _replace_marker_block(
+        new_content, TEXT_VERSION_START, TEXT_VERSION_END, build_text_version_block(days)
+    )
     if projects_block is not None:
         new_content = sync_projects_block(new_content, projects_block)
     if new_content == content:
@@ -2182,20 +2729,30 @@ def main() -> None:
     except (RuntimeError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
         logging.warning("projects registry unavailable; README block left untouched: %s", exc)
 
-    cards = {
-        "hero.svg": build_hero_svg(),
-        "stats.svg": build_stats_svg(user_data, total, current, longest),
-        "activity.svg": build_activity_svg(days),
-        "metrics.svg": build_metrics_svg(days),
-        "contribution-types.svg": build_contribution_types_svg(
-            extract_contribution_types(user_data)
+    contribution_types = extract_contribution_types(user_data)
+    builders = {
+        "hero.svg": build_hero_svg,
+        "stats.svg": lambda layout: build_stats_svg(user_data, total, current, longest, layout),
+        "activity.svg": lambda layout: build_activity_svg(days, layout),
+        "metrics.svg": lambda layout: build_metrics_svg(days, layout),
+        "contribution-types.svg": lambda layout: build_contribution_types_svg(
+            contribution_types, layout
         ),
-        "monthly-activity.svg": build_monthly_activity_svg(days),
-        "top-languages.svg": build_top_languages_svg(langs),
+        "monthly-activity.svg": lambda layout: build_monthly_activity_svg(days, layout),
+        "top-languages.svg": lambda layout: build_top_languages_svg(langs, layout),
     }
+    cards: dict[str, str] = {}
+    for name, build in builders.items():
+        cards.update(render_card_variants(name, build))
+
     projects_block: str | None = None
     if registry is not None:
-        cards[PROJECTS_SVG_NAME] = build_projects_svg(registry, stars)
+        cards.update(
+            render_card_variants(
+                PROJECTS_SVG_NAME,
+                lambda layout: build_projects_svg(registry, stars, layout),
+            )
+        )
         cards[LLMS_TXT_NAME] = build_llms_txt(registry)
         cards[PROFILE_JSON_NAME] = build_profile_json(registry)
         projects_block = build_projects_block(registry, stars)

@@ -626,6 +626,188 @@ def test_no_card_renders_text_below_the_readability_floor():
         assert min(sizes) >= MIN_CARD_FONT_PX, f"{name} renders {min(sizes)}px text"
 
 
+# ---------- card variants: {light,dark} x {desktop,mobile} ----------
+
+# The phone column GitHub gives a README is ~350 px. A desktop card scaled into it
+# hits ~0.44x, which is how 13px type became 5.7px. Anything wider than this on the
+# mobile variant means the card will be scaled down again and the fix is undone.
+MOBILE_MAX_WIDTH = 380
+
+
+def _variant_builders() -> dict:
+    days = _days((i % 7) for i in range(371))
+    return {
+        "hero": bp.build_hero_svg,
+        "stats": lambda layout: bp.build_stats_svg(
+            _full_user_data(), total=100, current=5, longest=12, layout=layout
+        ),
+        "activity": lambda layout: bp.build_activity_svg(days, layout),
+        "metrics": lambda layout: bp.build_metrics_svg(days, layout),
+        "contribution-types": lambda layout: bp.build_contribution_types_svg(
+            [("Commits", 500), ("Issues", 3)], layout
+        ),
+        "monthly-activity": lambda layout: bp.build_monthly_activity_svg(days, layout),
+        "top-languages": lambda layout: bp.build_top_languages_svg(
+            [("Python", 120000, "#3776AB"), ("SQL", 4000, "#e38c00")], layout
+        ),
+        "projects": lambda layout: bp.build_projects_svg(
+            _registry(projects=[_project("Demo", "analytics")]), None, layout
+        ),
+    }
+
+
+def _all_variants() -> dict:
+    """{(stem, suffix): svg} for all 32 published files."""
+    out = {}
+    for stem, build in _variant_builders().items():
+        for suffix, palette, layout in bp.CARD_VARIANTS:
+            with bp.use_palette(palette):
+                out[(stem, suffix)] = build(layout)
+    return out
+
+
+def _svg_geometry(svg: str) -> tuple[float, float]:
+    width = float(re.search(r"width='([\d.]+)", svg).group(1))
+    height = float(re.search(r"height='([\d.]+)", svg).group(1))
+    return width, height
+
+
+def test_every_card_ships_four_distinct_variants():
+    variants = _all_variants()
+    assert len(variants) == len(bp.CARD_STEMS) * len(bp.CARD_VARIANTS) == 32
+    for stem in bp.CARD_STEMS:
+        svgs = {suffix: variants[(stem, suffix)] for suffix, _, _ in bp.CARD_VARIANTS}
+        assert len(set(svgs.values())) == 4, f"{stem} variants are not distinct"
+
+
+def test_mobile_variants_are_narrow_enough_and_still_legible():
+    """The whole point of the variant matrix, asserted as numbers.
+
+    A mobile file that is still 800 px wide gets scaled to ~0.44x by the phone
+    column and lands back at 5-6px text, which is the defect being fixed.
+    """
+    variants = _all_variants()
+    for stem in bp.CARD_STEMS:
+        desktop_w, _ = _svg_geometry(variants[(stem, "")])
+        mobile_w, _ = _svg_geometry(variants[(stem, "-mobile")])
+        assert mobile_w <= MOBILE_MAX_WIDTH, f"{stem}-mobile is {mobile_w}px wide"
+        assert mobile_w < desktop_w, f"{stem}-mobile is not narrower than desktop"
+        sizes = [
+            float(s) for s in re.findall(r"font-size='([\d.]+)px'", variants[(stem, "-mobile")])
+        ]
+        assert min(sizes) >= MIN_CARD_FONT_PX, f"{stem}-mobile renders {min(sizes)}px text"
+
+
+def test_no_variant_puts_text_outside_its_own_box():
+    """Re-narrowing a card is exactly when geometry silently overflows.
+
+    Only left-anchored text is measured from x: `middle` and `end` anchors sit at
+    or before their x, so they cannot overflow to the right.
+    """
+    for (stem, suffix), svg in _all_variants().items():
+        width, height = _svg_geometry(svg)
+        for match in re.finditer(r"<text ([^>]*)>", svg):
+            attrs = match.group(1)
+            x_match = re.search(r"x='([\d.]+)'", attrs)
+            if not x_match or "text-anchor" in attrs:
+                continue
+            x = float(x_match.group(1))
+            assert x <= width, f"{stem}{suffix}: text at x={x} exceeds width {width}"
+            y_match = re.search(r"y='([\d.]+)'", attrs)
+            if y_match:
+                y = float(y_match.group(1))
+                assert y <= height, f"{stem}{suffix}: text at y={y} exceeds height {height}"
+
+
+def test_dark_variants_use_the_dark_palette_and_light_uses_light():
+    variants = _all_variants()
+    light_ink = bp.PALETTES["light"]["text"]
+    for stem in bp.CARD_STEMS:
+        light_hex = set(re.findall(r"#[0-9a-f]{6}", variants[(stem, "")]))
+        dark_hex = set(re.findall(r"#[0-9a-f]{6}", variants[(stem, "-dark")]))
+        # Surfaces and ink trade places between themes — cream is the light
+        # background *and* the dark text, which is the whole point of a 3-token
+        # palette — so the discriminator is the blue ink, not the cream.
+        assert bp.PALETTES["light"]["bg"] in light_hex, stem
+        assert bp.PALETTES["dark"]["bg"] in dark_hex, stem
+        assert bp.PALETTES["dark"]["bg"] not in light_hex, stem
+        assert light_ink not in dark_hex, stem
+        if stem == "top-languages":
+            # This card paints language bytes in linguist's own brand colours, kept
+            # on purpose in both themes, so its palette is data, not tokens.
+            continue
+        allowed_dark = {
+            bp.PALETTES["dark"]["bg"],
+            bp.PALETTES["dark"]["text"],
+            bp.PALETTES["dark"]["accent"],
+        }
+        # A card that draws no data marks (stats) legitimately uses two of the
+        # three; what must never appear is a colour outside the palette.
+        assert dark_hex <= allowed_dark, f"{stem}-dark leaks {sorted(dark_hex - allowed_dark)}"
+
+
+def test_palettes_hold_three_colour_tokens_each():
+    """The brand rule: every tone is an opacity on one of three hex values."""
+    for name, spec in bp.PALETTES.items():
+        hexes = {spec["bg"], spec["surface"], spec["accent"], spec["text"]}
+        assert len(hexes) == 3, f"{name} palette uses {len(hexes)} colours: {sorted(hexes)}"
+
+
+def test_use_palette_restores_the_tokens_even_when_a_build_raises():
+    before = (bp.BG, bp.SURFACE, bp.ACCENT, bp.TEXT_MAIN, bp.MUTED_OP, bp.FAINT_OP, bp.GHOST_OP)
+    with pytest.raises(RuntimeError):
+        with bp.use_palette("dark"):
+            raise RuntimeError("a builder failed mid-card")
+    after = (bp.BG, bp.SURFACE, bp.ACCENT, bp.TEXT_MAIN, bp.MUTED_OP, bp.FAINT_OP, bp.GHOST_OP)
+    assert after == before, "a failed dark build leaked its palette into the next card"
+
+
+def test_use_palette_rejects_an_unknown_name():
+    with pytest.raises(ValueError, match="unknown palette"):
+        bp.use_palette("sepia")
+
+
+# ---------- <picture> markup ----------
+
+
+def test_card_picture_declares_sources_in_the_order_a_browser_needs():
+    html = bp.card_picture_html("stats", "alt text", height=195)
+    medias = re.findall(r'media="([^"]+)"', html)
+    # First match wins, so the most specific query has to come first.
+    assert medias == [
+        "(max-width: 600px) and (prefers-color-scheme: dark)",
+        "(max-width: 600px)",
+        "(prefers-color-scheme: dark)",
+    ]
+    for suffix, _palette, _layout in bp.CARD_VARIANTS:
+        assert f"stats{suffix}.svg" in html
+    assert html.count("<img") == 1, "exactly one fallback image"
+    assert 'height="195"' in html and 'alt="alt text"' in html
+
+
+def test_card_picture_escapes_quotes_in_alt_text():
+    """A registry title carrying a quote must not close the attribute."""
+    html = bp.card_picture_html("hero", 'He said "hi" <b>loudly</b>')
+    assert 'alt="He said &quot;hi&quot; &lt;b&gt;loudly&lt;/b&gt;"' in html
+    assert "<b>" not in html
+
+
+def test_activity_cards_block_offers_every_variant_of_every_card():
+    block = bp.build_activity_cards_block()
+    for stem, _alt, _attrs in bp.ACTIVITY_CARDS:
+        for suffix, _palette, _layout in bp.CARD_VARIANTS:
+            assert f"{stem}{suffix}.svg" in block, f"{stem}{suffix} missing from the README block"
+
+
+def test_text_version_block_restates_the_numbers_the_cards_draw():
+    days = _days([3, 5, 0, 2, 9, 1, 4, 0, 7, 6])
+    block = bp.build_text_version_block(days)
+    total, current, longest = bp.compute_streaks(days)
+    assert f"{total} contributions in the last year" in block
+    assert f"Current streak {current} days" in block
+    assert f"longest {longest} days" in block
+
+
 # ---------- all-projects registry ----------
 
 # Frozen registry shape: a "projects" list (each project carries its "track")
@@ -1288,7 +1470,7 @@ def test_build_projects_block_card_shows_live_star_count():
 class _TableAudit(HTMLParser):
     """Collects tag-balance errors and the `<td>` count of each `<tr>`."""
 
-    VOID = frozenset({"br", "img", "hr", "meta", "link", "input"})
+    VOID = frozenset({"br", "img", "hr", "meta", "link", "input", "source"})
 
     def __init__(self):
         super().__init__(convert_charrefs=True)
@@ -1684,13 +1866,56 @@ def test_profile_json_carries_no_timestamp():
 # ---------- audit gate ----------
 
 
+def _full_asset_tree(projects=2):
+    """Every generated card as a stub SVG, plus a README that offers all of them.
+
+    The audit now enforces "four variants or none", so a fixture tree has to carry
+    the whole published surface: 8 cards x 4 variants, each referenced from a
+    <picture> block, plus the text version that restates stats.svg — built from the
+    same `days`, so the cross-check that is under test is actually satisfied.
+    """
+    svgs = {}
+    for stem in bp.CARD_STEMS:
+        for suffix, _palette, _layout in bp.CARD_VARIANTS:
+            svgs[f"{stem}{suffix}.svg"] = f"<svg xmlns='{bp.SVG_NS}'/>"
+
+    days = _days([1] * 7 + [0] * 24)
+    total, current, longest = bp.compute_streaks(days)
+    week = sum(d["contributionCount"] for d in days[-7:])
+    svgs["stats.svg"] = bp.build_stats_svg(
+        _full_user_data(), total=total, current=current, longest=longest
+    )
+
+    pictures = []
+    for stem, alt, attrs in bp.ACTIVITY_CARDS:
+        pictures.append('<p align="center">')
+        pictures.append(bp.card_picture_html(stem, alt, **attrs))
+        pictures.append("</p>")
+    for stem in ("hero", "projects"):
+        pictures.append('<p align="center">')
+        pictures.append(bp.card_picture_html(stem, stem, width="100%"))
+        pictures.append("</p>")
+
+    readme = "\n".join(
+        [
+            f"**{projects} projects**",
+            f"_Last refreshed: 2026-01-01 00:00 UTC · {week} contributions in the last 7 days_",
+            "",
+            *pictures,
+            "",
+            bp.TEXT_VERSION_START,
+            bp.build_text_version_block(days),
+            bp.TEXT_VERSION_END,
+            "",
+        ]
+    )
+    return readme, svgs
+
+
 def _consistent_repo(tmp_path, *, projects=2, readme=None, llms=None, profile=None, svgs=None):
     """A tree the audit passes on; each test overrides exactly one artifact."""
-    readme = (
-        readme
-        if readme is not None
-        else f'**{projects} projects**\n\n<img src="{bp.RAW_ASSET_PREFIX}hero.svg">\n'
-    )
+    default_readme, default_svgs = _full_asset_tree(projects)
+    readme = readme if readme is not None else default_readme
     llms = (
         llms
         if llms is not None
@@ -1713,7 +1938,7 @@ def _consistent_repo(tmp_path, *, projects=2, readme=None, llms=None, profile=No
             }
         )
     )
-    for name, content in (svgs if svgs is not None else {"hero.svg": "<svg/>"}).items():
+    for name, content in (svgs if svgs is not None else default_svgs).items():
         (tmp_path / name).write_text(content, encoding="utf-8")
     (tmp_path / "README.md").write_text(readme, encoding="utf-8")
     (tmp_path / "llms.txt").write_text(llms, encoding="utf-8")
@@ -1778,3 +2003,62 @@ def test_audit_flags_a_missing_geo_file(tmp_path):
     problems = bp.audit_repo(tmp_path)
     assert any("llms.txt is missing" in problem for problem in problems)
     assert any("profile.json is missing" in problem for problem in problems)
+
+
+def test_audit_flags_a_card_file_that_is_not_an_svg_document(tmp_path):
+    """A damaged or half-merged variant must not reach a reader as a broken image."""
+    readme, svgs = _full_asset_tree()
+    svgs["hero-mobile.svg"] = "<html><body>404</body></html>"
+    root = _consistent_repo(tmp_path, readme=readme, svgs=svgs)
+    assert any("hero-mobile.svg is not a namespaced SVG" in p for p in bp.audit_repo(root))
+
+
+def test_audit_flags_a_truncated_card_file(tmp_path):
+    readme, svgs = _full_asset_tree()
+    svgs["activity-dark.svg"] = "<svg xmlns='http://www.w3.org/2000/svg'>"  # no close
+    root = _consistent_repo(tmp_path, readme=readme, svgs=svgs)
+    assert any("activity-dark.svg is not well-formed XML" in p for p in bp.audit_repo(root))
+
+
+def test_audit_flags_a_missing_card_variant(tmp_path):
+    """Four variants or none: deleting one from disk must go red."""
+    readme, svgs = _full_asset_tree()
+    del svgs["stats-mobile-dark.svg"]
+    root = _consistent_repo(tmp_path, readme=readme, svgs=svgs)
+    assert any("stats-mobile-dark.svg is missing" in p for p in bp.audit_repo(root))
+
+
+def test_audit_flags_a_variant_the_readme_never_offers(tmp_path):
+    """A committed dark file that no <source> points at is dead weight, not a fix."""
+    readme, svgs = _full_asset_tree()
+    without_source = readme.replace(
+        'srcset="' + bp.RAW_ASSET_PREFIX + 'stats-dark.svg"', 'srcset=""'
+    )
+    root = _consistent_repo(tmp_path, readme=without_source, svgs=svgs)
+    assert any("never offers stats-dark.svg" in p for p in bp.audit_repo(root))
+
+
+def test_audit_flags_a_text_version_that_disagrees_with_the_card(tmp_path):
+    """Mutation control for the cross-check: break the prose, watch it fail."""
+    readme, svgs = _full_asset_tree()
+    stale = re.sub(
+        r"Current streak \d+ days",
+        "Current streak 999 days",
+        readme,
+    )
+    assert stale != readme
+    root = _consistent_repo(tmp_path, readme=stale, svgs=svgs)
+    problems = bp.audit_repo(root)
+    assert any("text version says current streak 999" in p for p in problems), problems
+
+
+def test_audit_flags_a_missing_text_version(tmp_path):
+    readme, svgs = _full_asset_tree()
+    stripped = readme.replace(bp.TEXT_VERSION_START, "").replace(bp.TEXT_VERSION_END, "")
+    root = _consistent_repo(tmp_path, readme=stripped, svgs=svgs)
+    assert any("no TEXT-VERSION block" in p for p in bp.audit_repo(root))
+
+
+def test_audit_passes_on_the_shipped_repo():
+    """The committed artifacts and this gate agree — the real end-to-end check."""
+    assert bp.audit_repo() == []

@@ -1,0 +1,21 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 195' width='360px' height='195px'>
+    <rect fill='#f8f2da' width='360' height='195' rx='6'/>
+    <text x='180.0' y='30' text-anchor='middle' fill='#1400c3' fill-opacity='0.62' font-family='Segoe UI, Ubuntu, sans-serif' font-size='14px' font-weight='400'>NikitaBoyarkin's Contribution Types</text>
+      <text x='16' y='66' fill='#1400c3' font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Commits</text>
+  <rect x='104' y='51' width='196' height='14' rx='3' fill='#1400c3' fill-opacity='0.14'/>
+  <rect x='104' y='51' width='196.0' height='14' rx='3' fill='#fe4e02'><title>Commits: 2018</title></rect>
+  <text x='310' y='66' fill='#1400c3' font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px' font-weight='700'>2018</text>
+  <text x='16' y='96' fill='#1400c3' font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Pull Requests</text>
+  <rect x='104' y='81' width='196' height='14' rx='3' fill='#1400c3' fill-opacity='0.14'/>
+  <rect x='104' y='81' width='4.0' height='14' rx='3' fill='#fe4e02'><title>Pull Requests: 14</title></rect>
+  <text x='310' y='96' fill='#1400c3' font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px' font-weight='700'>14</text>
+  <text x='16' y='126' fill='#1400c3' font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Issues</text>
+  <rect x='104' y='111' width='196' height='14' rx='3' fill='#1400c3' fill-opacity='0.14'/>
+  <rect x='104' y='111' width='4.0' height='14' rx='3' fill='#fe4e02'><title>Issues: 1</title></rect>
+  <text x='310' y='126' fill='#1400c3' font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px' font-weight='700'>1</text>
+  <text x='16' y='156' fill='#1400c3' font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Code Reviews</text>
+  <rect x='104' y='141' width='196' height='14' rx='3' fill='#1400c3' fill-opacity='0.14'/>
+  <rect x='104' y='141' width='4.0' height='14' rx='3' fill='#fe4e02'><title>Code Reviews: 2</title></rect>
+  <text x='310' y='156' fill='#1400c3' font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px' font-weight='700'>2</text>
+<text x='180.0' y='185' text-anchor='middle' fill='#1400c3' fill-opacity='0.62' font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Last updated: 2027-01-02 11:36 UTC</text>
+  </svg>

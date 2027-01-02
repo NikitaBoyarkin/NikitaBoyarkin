@@ -1,0 +1,31 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 360 220' width='360' height='220'
+       role='img' aria-label='NIKITA BOYARKIN — DATA / PRODUCT ANALYST. Ambiguous product questions → clean experiments, SQL pipelines, decisions.'>
+    <title>NIKITA BOYARKIN — DATA / PRODUCT ANALYST. Ambiguous product questions → clean experiments, SQL pipelines, decisions.</title>
+    <desc>Header banner: name, role, a one-line positioning statement, and a code strip standing in for the terminal panel.</desc>
+<style>
+  @keyframes hero-blink{0%,49%{opacity:1}50%,100%{opacity:0}}
+  @keyframes hero-load{0%{transform:scaleX(.04)}70%,100%{transform:scaleX(1)}}
+  .hero-cursor{animation:hero-blink 1.1s steps(1,end) infinite}
+  .hero-bar{transform-origin:516px 160px;animation:hero-load 2.4s steps(10,end) infinite}
+  @media (prefers-reduced-motion:reduce){.hero-cursor,.hero-bar{animation:none}}
+</style>
+    <rect fill='#0b0a1a' width='360' height='220' rx='8'/>
+    <text x='16' y='40' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif'
+          font-size='22px' font-weight='800' letter-spacing='0.6'>NIKITA BOYARKIN</text>
+    <text x='16' y='62' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif'
+          font-size='11px' font-weight='700' letter-spacing='1.6'>DATA / PRODUCT ANALYST</text>
+    <line x1='16' y1='74' x2='344' y2='74' stroke='#f8f2da' stroke-opacity='0.22' stroke-width='1'/>
+    <text x='16' y='102' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px'>Ambiguous product questions →</text>
+    <text x='16' y='120' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='12px'>clean experiments, SQL pipelines, decisions.</text>
+    <text x='16' y='140' fill='#f8f2da' fill-opacity='0.72'
+          font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px' font-weight='600'>SQL · Python · Experimentation · CUPED · Retention</text>
+    <rect x='16' y='158' width='328' height='50' fill='none' stroke='#f8f2da' stroke-opacity='0.22' stroke-width='1'/>
+    <rect x='24' y='164' width='6' height='6' fill='#fe4e02'/>
+    <rect x='34' y='164' width='6' height='6' fill='#f8f2da' fill-opacity='0.55'/>
+    <rect x='44' y='164' width='6' height='6' fill='#f8f2da' fill-opacity='0.55'/>
+    <rect x='28' y='176' width='150' height='3' rx='1.5' fill='#f8f2da' fill-opacity='0.22'/>
+    <rect x='28' y='187' width='196' height='3' rx='1.5' fill='#f8f2da' fill-opacity='0.22'/>
+    <rect x='28' y='198' width='118' height='3' rx='1.5' fill='#f8f2da' fill-opacity='0.22'/>
+    <rect x='28' y='209' width='92' height='3' rx='1.5' fill='#f8f2da' fill-opacity='0.22'/>
+    <rect class='hero-cursor' x='126' y='198' width='2' height='8' fill='#fe4e02'/>
+  </svg>

@@ -1,0 +1,48 @@
+<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 460 258' width='460px' height='258px'>
+    <rect fill='#0b0a1a' width='460' height='258' rx='6'/>
+    <text x='230.0' y='30' text-anchor='middle' fill='#f8f2da' fill-opacity='0.72'
+          font-family='Segoe UI, Ubuntu, sans-serif' font-size='16px' font-weight='400'>NikitaBoyarkin's Top Languages</text>
+    <g transform='rotate(-90 104 132)'>
+      <circle cx='104' cy='132' r='60' fill='none' stroke='#f8f2da' stroke-opacity='0.22' stroke-width='19'/>
+      <circle cx='104' cy='132' r='60' fill='none' stroke='#e34c26' stroke-opacity='1.0' stroke-width='19' stroke-dasharray='104.8 272.2' stroke-dashoffset='-0.0'><title>HTML: 28.2%</title></circle>
+  <circle cx='104' cy='132' r='60' fill='none' stroke='#3572A5' stroke-opacity='1.0' stroke-width='19' stroke-dasharray='91.8 285.2' stroke-dashoffset='-106.3'><title>Python: 24.8%</title></circle>
+  <circle cx='104' cy='132' r='60' fill='none' stroke='#3178c6' stroke-opacity='1.0' stroke-width='19' stroke-dasharray='77.0 300.0' stroke-dashoffset='-199.6'><title>TypeScript: 20.8%</title></circle>
+  <circle cx='104' cy='132' r='60' fill='none' stroke='#ff5a03' stroke-opacity='1.0' stroke-width='19' stroke-dasharray='34.8 342.2' stroke-dashoffset='-278.1'><title>Astro: 9.6%</title></circle>
+  <circle cx='104' cy='132' r='60' fill='none' stroke='#DA5B0B' stroke-opacity='1.0' stroke-width='19' stroke-dasharray='20.6 356.4' stroke-dashoffset='-314.4'><title>Jupyter Notebook: 5.9%</title></circle>
+  <circle cx='104' cy='132' r='60' fill='none' stroke='#f1e05a' stroke-opacity='1.0' stroke-width='19' stroke-dasharray='12.5 364.5' stroke-dashoffset='-336.4'><title>JavaScript: 3.7%</title></circle>
+  <circle cx='104' cy='132' r='60' fill='none' stroke='#663399' stroke-opacity='1.0' stroke-width='19' stroke-dasharray='10.8 366.2' stroke-dashoffset='-350.5'><title>CSS: 3.3%</title></circle>
+  <circle cx='104' cy='132' r='60' fill='none' stroke='#fcb32c' stroke-opacity='1.0' stroke-width='19' stroke-dasharray='4.7 372.3' stroke-dashoffset='-362.7'><title>MDX: 1.7%</title></circle>
+  <circle cx='104' cy='132' r='60' fill='none' stroke='#f8f2da' stroke-opacity='0.55' stroke-width='19' stroke-dasharray='6.5 370.5' stroke-dashoffset='-369.0'><title>Other: 2.1%</title></circle>
+</g>
+      <text x='104' y='128' text-anchor='middle' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='14px' font-weight='700'>HTML</text>
+  <text x='104' y='147' text-anchor='middle' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px' font-weight='700'>28%</text>
+  <rect x='196' y='46' width='12' height='12' rx='2' fill='#e34c26' fill-opacity='1.0' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='56' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>HTML</text>
+  <text x='442' y='56' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>28.2%</text>
+  <rect x='196' y='65' width='12' height='12' rx='2' fill='#3572A5' fill-opacity='1.0' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='75' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>Python</text>
+  <text x='442' y='75' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>24.8%</text>
+  <rect x='196' y='84' width='12' height='12' rx='2' fill='#3178c6' fill-opacity='1.0' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='94' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>TypeScript</text>
+  <text x='442' y='94' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>20.8%</text>
+  <rect x='196' y='103' width='12' height='12' rx='2' fill='#ff5a03' fill-opacity='1.0' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='113' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>Astro</text>
+  <text x='442' y='113' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>9.6%</text>
+  <rect x='196' y='122' width='12' height='12' rx='2' fill='#DA5B0B' fill-opacity='1.0' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='132' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>Jupyter Notebook</text>
+  <text x='442' y='132' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>5.9%</text>
+  <rect x='196' y='141' width='12' height='12' rx='2' fill='#f1e05a' fill-opacity='1.0' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='151' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>JavaScript</text>
+  <text x='442' y='151' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>3.7%</text>
+  <rect x='196' y='160' width='12' height='12' rx='2' fill='#663399' fill-opacity='1.0' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='170' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>CSS</text>
+  <text x='442' y='170' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>3.3%</text>
+  <rect x='196' y='179' width='12' height='12' rx='2' fill='#fcb32c' fill-opacity='1.0' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='189' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>MDX</text>
+  <text x='442' y='189' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>1.7%</text>
+  <rect x='196' y='198' width='12' height='12' rx='2' fill='#f8f2da' fill-opacity='0.55' stroke='#f8f2da' stroke-opacity='0.25' stroke-width='0.5'/>
+  <text x='215' y='208' fill='#f8f2da' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>Other</text>
+  <text x='442' y='208' text-anchor='end' fill='#f8f2da' fill-opacity='0.72' font-family='Segoe UI, Ubuntu, sans-serif' font-size='13px'>2.1%</text>
+  <text x='230.0' y='248' text-anchor='middle' fill='#f8f2da' fill-opacity='0.72'
+          font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Last updated: 2027-01-02 11:36 UTC</text>
+  </svg>

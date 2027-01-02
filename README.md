@@ -1,16 +1,28 @@
+<!-- HERO:START -->
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/hero.svg" width="100%" alt="Nikita Boyarkin — Data / Product Analyst. Ambiguous product questions turned into clean experiments, SQL pipelines, and decisions." />
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/hero-mobile-dark.svg" />
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/hero-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/hero-dark.svg" />
+  <img width="100%" src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/hero.svg" alt="NIKITA BOYARKIN — DATA / PRODUCT ANALYST. Ambiguous product questions → clean experiments, SQL pipelines, decisions." />
+</picture>
 </p>
+<!-- HERO:END -->
 
--<a href="https://nikitaboyarkin.github.io/?utm_source=github&utm_medium=profile_readme&utm_campaign=header"><img src="portfolio.svg" align="absmiddle" alt="Portfolio" /></a>  -
-
-
+<p align="center">
+  <a href="https://nikitaboyarkin.github.io/?utm_source=github&utm_medium=profile_readme&utm_campaign=header"><img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/portfolio.svg" alt="Open the portfolio site" /></a>
+</p>
 
 <!-- ALL-PROJECTS:START -->
 ### 🗂️ All Projects
 
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/projects.svg" width="100%" alt="Portfolio overview: 35 projects across 4 tracks plus 23 Volta Neobank case studies" />
+  <picture>
+    <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/projects-mobile-dark.svg" />
+    <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/projects-mobile.svg" />
+    <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/projects-dark.svg" />
+    <img width="100%" src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/projects.svg" alt="Portfolio overview: 35 projects across 4 tracks plus 23 Volta Neobank case studies" />
+  </picture>
 </p>
 
 <table>
@@ -372,42 +384,73 @@
 ### ⚡ Activity
 
 <!-- LAST-REFRESHED:START -->
-_Last refreshed: 2027-01-02 11:33 UTC · 97 contributions in the last 7 days_
+_Last refreshed: 2027-01-02 11:36 UTC · 89 contributions in the last 7 days_
 <!-- LAST-REFRESHED:END -->
 
 <details>
 <summary><b>📊 Stats, streaks, contribution map, languages and monthly trend</b></summary>
 
+<!-- CARDS:START -->
 <p align="center">
-  <img height="195" src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/stats.svg" alt="NikitaBoyarkin GitHub Stats" />
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/stats-mobile-dark.svg" />
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/stats-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/stats-dark.svg" />
+  <img height="195" src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/stats.svg" alt="GitHub stats: total contributions, public repos, followers, current and longest streak, and the year the account started" />
+</picture>
 </p>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/top-languages.svg" alt="Top Languages" />
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/top-languages-mobile-dark.svg" />
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/top-languages-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/top-languages-dark.svg" />
+  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/top-languages.svg" alt="Top languages by bytes of public, non-fork code, as a donut with a legend" />
+</picture>
 </p>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/metrics.svg" alt="GitHub contribution map" />
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/metrics-mobile-dark.svg" />
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/metrics-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/metrics-dark.svg" />
+  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/metrics.svg" alt="One year of contributions as a calendar heatmap, one tile per day" />
+</picture>
 </p>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/monthly-activity.svg" alt="Monthly contributions" />
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/monthly-activity-mobile-dark.svg" />
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/monthly-activity-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/monthly-activity-dark.svg" />
+  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/monthly-activity.svg" alt="Contributions per month over the last twelve months, as vertical bars" />
+</picture>
 </p>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/contribution-types.svg" alt="Contribution types" />
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/contribution-types-mobile-dark.svg" />
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/contribution-types-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/contribution-types-dark.svg" />
+  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/contribution-types.svg" alt="Contributions by type: commits, pull requests, issues and code reviews" />
+</picture>
 </p>
-
 <p align="center">
-  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/activity.svg" alt="NikitaBoyarkin 30-day activity graph" />
+<picture>
+  <source media="(max-width: 600px) and (prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/activity-mobile-dark.svg" />
+  <source media="(max-width: 600px)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/activity-mobile.svg" />
+  <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/activity-dark.svg" />
+  <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/activity.svg" alt="Contributions per day over the last thirty days, as a line" />
+</picture>
 </p>
+<!-- CARDS:END -->
 
 <p align="center">
   <picture>
     <source media="(prefers-color-scheme: dark)" srcset="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/github-contribution-grid-snake-dark.svg" />
-    <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/github-contribution-grid-snake.svg" alt="Contribution snake" />
+    <img src="https://raw.githubusercontent.com/NikitaBoyarkin/NikitaBoyarkin/main/github-contribution-grid-snake.svg" alt="Contribution snake — an animated snake eats the contribution squares" />
   </picture>
 </p>
+
+<!-- TEXT-VERSION:START -->
+**Activity as text.** 2083 contributions in the last year across 167 active days. 89 in the last 7 days, 279 in the last 30. Current streak 18 days, longest 116 days.
+<!-- TEXT-VERSION:END -->
 
 </details>
 
@@ -480,4 +523,4 @@ that is the most useful message I can get.
 
 </details>
 
-<sub>Profile cards (stats, activity, contribution map, contribution types, monthly activity, top languages) are self-hosted via `scripts/build_profile.py`. Powered by [snk](https://github.com/Platane/snk), [blog-post-workflow](https://github.com/gautamkrishnar/blog-post-workflow), [skill-icons](https://github.com/tandpfun/skill-icons), [shields.io](https://shields.io).</sub>
+<sub>Profile cards (stats, activity, contribution map, contribution types, monthly activity, top languages) are self-hosted via `scripts/build_profile.py`. Each card ships four files — light and dark, desktop and mobile — and the README picks one with the picture element, so the profile follows the reader's theme and screen instead of assuming a desktop browser on a light page. The same numbers are restated as text inside the Activity fold for screen readers and reader mode. Powered by [snk](https://github.com/Platane/snk), [blog-post-workflow](https://github.com/gautamkrishnar/blog-post-workflow), [skill-icons](https://github.com/tandpfun/skill-icons), [shields.io](https://shields.io).</sub>
