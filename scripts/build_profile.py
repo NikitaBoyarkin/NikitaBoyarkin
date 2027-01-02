@@ -38,7 +38,7 @@ import xml.etree.ElementTree as ET
 from datetime import datetime, timedelta, timezone
 from email.utils import parsedate_to_datetime
 from pathlib import Path
-from xml.sax.saxutils import escape
+from xml.sax.saxutils import escape, unescape
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 # GitHub login is a config value, never the OS user: `$USER` on macOS/Linux is
@@ -75,8 +75,26 @@ def _esc(value: object) -> str:
 _MONTHS = ("Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec")
 
 
+def _outlined(content: str, name: str) -> str:
+    """Convert card text to paths before the file is compared or written.
+
+    Missing build dependencies must fail loudly here rather than ship a card that
+    only looks right on the machine that built it.
+    """
+    try:
+        import svg_text
+    except ImportError as exc:  # pragma: no cover - dependency absent on purpose
+        raise RuntimeError(
+            f"{name}: cannot outline text without fonttools/uharfbuzz ({exc}); "
+            "run `uv sync` (see docs/development.md)"
+        ) from exc
+    return svg_text.outline(content)
+
+
 def write_asset(path: Path, content: str) -> None:
     """Write an asset file idempotently, respecting --dry-run."""
+    if path.suffix == ".svg" and "<text" in content:
+        content = _outlined(content, path.name)
     if path.exists() and _without_timestamp(path.read_text(encoding="utf-8")) == _without_timestamp(
         content
     ):
@@ -785,11 +803,15 @@ def build_monthly_activity_svg(days: list[dict], layout: str = DESKTOP) -> str:
         pad_left, pad_right, pad_top, pad_bottom = 12, 12, 58, 40
         title_fs, label_fs = 14, 11
         show_values = False
+        # "…(last 12 months)" is 351 px of a 360 px card — it fitted only while the
+        # reader's font happened to be narrow. The body already shows twelve months.
+        title = f"{USER}'s Monthly Contributions"
     else:
         W, H = 800, 198
         pad_left, pad_right, pad_top, pad_bottom = 60, 20, 58, 40
         title_fs, label_fs = 16, 12
         show_values = True
+        title = f"{USER}'s Monthly Contributions (last 12 months)"
     chart_w, chart_h = W - pad_left - pad_right, H - pad_top - pad_bottom
     n = len(months) or 1
     max_val = max((totals[m] for m in months), default=0) or 1
@@ -820,7 +842,7 @@ def build_monthly_activity_svg(days: list[dict], layout: str = DESKTOP) -> str:
     svg = f"""\
     <svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 {W} {H}' width='{W}px' height='{H}px'>
       <rect fill='{BG}' width='{W}' height='{H}' rx='6'/>
-      <text x='{W / 2}' y='28' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='{title_fs}px' font-weight='400'>{_esc(USER)}'s Monthly Contributions (last 12 months)</text>
+      <text x='{W / 2}' y='28' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='{title_fs}px' font-weight='400'>{_esc(title)}</text>
     {baseline}{bars}  <text x='{W / 2}' y='{H - 8}' text-anchor='middle' fill='{TEXT_MAIN}' fill-opacity='{MUTED_OP}' font-family='Segoe UI, Ubuntu, sans-serif' font-size='11px'>Last updated: {datetime.now(timezone.utc).strftime("%Y-%m-%d %H:%M UTC")}</text>
     </svg>
     """
@@ -1922,6 +1944,19 @@ RAW_ASSET_PREFIX = f"https://raw.githubusercontent.com/{DEFAULT_USER}/{DEFAULT_U
 _RAW_ASSET_RE = re.compile(re.escape(RAW_ASSET_PREFIX) + r"([A-Za-z0-9._-]+)")
 README_PROJECT_CLAIM_RE = re.compile(r"\*\*(\d+) projects\*\*")
 README_VOLTA_CLAIM_RE = re.compile(r"\*\*(\d+) Volta case studies\*\*")
+# Generated blocks restate counts from the registry; anything outside them is
+# hand-written and drifts the first time a project is added (README said 31 while
+# the registry rendered 35). The rule is therefore: a count belongs to a block,
+# not to prose.
+GENERATED_REGIONS = (
+    ("<!-- HERO:START -->", "<!-- HERO:END -->"),
+    ("<!-- ALL-PROJECTS:START -->", "<!-- ALL-PROJECTS:END -->"),
+    ("<!-- CARDS:START -->", "<!-- CARDS:END -->"),
+    ("<!-- TEXT-VERSION:START -->", "<!-- TEXT-VERSION:END -->"),
+    ("<!-- RECENT-POSTS-LIST:START -->", "<!-- RECENT-POSTS-LIST:END -->"),
+    ("<!-- LAST-REFRESHED:START -->", "<!-- LAST-REFRESHED:END -->"),
+)
+README_PROSE_COUNT_RE = re.compile(r"\b\d+\s+(?:projects|Volta case studies)\b")
 LLMS_HEADER_RE = re.compile(
     r"^## Selected work \((\d+) projects across (\d+) tracks?\)$", re.MULTILINE
 )
@@ -1943,6 +1978,19 @@ def referenced_assets(text: str) -> set[str]:
 # `><label></text>` followed by `><value></text>` inside one <g>, so the label
 # anchors its own value — no positional guessing.
 _CARD_VALUE_RE = re.compile(r">([^<>]+)</text>\s*<text[^>]*>([^<>]+)</text>")
+# The outlined cards keep their strings in a <metadata> twin, one per line, in
+# document order; these are the labels whose next line is the figure.
+_METADATA_TEXT_RE = re.compile(r"<metadata[^>]*id='card-text'[^>]*>(.*?)</metadata>", re.DOTALL)
+CARD_LABELS = frozenset(
+    {
+        "Contributions",
+        "Public Repos",
+        "Followers",
+        "Current Streak",
+        "Longest Streak",
+        "Active Since",
+    }
+)
 TEXT_TOTAL_RE = re.compile(r"(\d+) contributions in the last year")
 TEXT_WEEK_RE = re.compile(r"(\d+) in the last 7 days")
 TEXT_CURRENT_RE = re.compile(r"Current streak (\d+) days")
@@ -1951,7 +1999,24 @@ README_WEEK_RE = re.compile(r"(\d+) contributions in the last 7 days")
 
 
 def card_values(svg: str) -> dict[str, str]:
-    """label -> value for a stats-style card, read from the SVG itself."""
+    """label -> value for a stats-style card, read from the SVG itself.
+
+    Committed cards are outlined, so the label/value pairing is read from the
+    metadata twin the outliner writes; a text-era card (or a builder's return
+    value, which tests still use) falls back to the adjacent ``<text>`` pair.
+    """
+    metadata = _METADATA_TEXT_RE.search(svg)
+    if metadata:
+        lines = [
+            unescape(line.strip(), {"&apos;": "'", "&quot;": '"'})
+            for line in metadata.group(1).splitlines()
+            if line.strip()
+        ]
+        pairs: dict[str, str] = {}
+        for index, line in enumerate(lines[:-1]):
+            if line in CARD_LABELS:
+                pairs[line] = lines[index + 1]
+        return pairs
     return {label.strip(): value.strip() for label, value in _CARD_VALUE_RE.findall(svg)}
 
 
@@ -2003,6 +2068,14 @@ def _audit_text_version(root: Path, readme: str) -> list[str]:
     return problems
 
 
+def hand_written_readme(readme: str) -> str:
+    """README with every generated block removed — i.e. the text a human edits."""
+    prose = readme
+    for start, end in GENERATED_REGIONS:
+        prose = re.sub(re.escape(start) + r".*?" + re.escape(end), "", prose, flags=re.DOTALL)
+    return prose
+
+
 def audit_repo(root: Path = REPO_ROOT) -> list[str]:
     """Return one problem per broken claim; empty list means the gate passes."""
     problems: list[str] = []
@@ -2047,6 +2120,14 @@ def audit_repo(root: Path = REPO_ROOT) -> list[str]:
             continue
         if parsed.tag != f"{{{SVG_NS}}}svg":
             problems.append(f"{name} is not a namespaced SVG document")
+        # Text is outlined at write time: a card that still carries <text> renders
+        # in the reader's font, which is how the mobile monthly title ended up
+        # outside its own box on Linux.
+        body = path.read_text(encoding="utf-8")
+        if "<text" in body:
+            problems.append(f"{name} still contains <text>; card text must be outlined")
+        elif "id='card-text'" not in body:
+            problems.append(f"{name} has no card-text metadata twin; outlined strings are lost")
 
     for name, budget in ASSET_BUDGET_BYTES.items():
         path = root / name
@@ -2054,6 +2135,12 @@ def audit_repo(root: Path = REPO_ROOT) -> list[str]:
             problems.append(f"{name} is {path.stat().st_size} B, over the {budget} B budget")
 
     problems.extend(_audit_text_version(root, readme))
+
+    for match in README_PROSE_COUNT_RE.finditer(hand_written_readme(readme)):
+        problems.append(
+            f"README states '{match.group(0)}' by hand; the generated block owns that "
+            "count, so drop the number or move it inside a generated block"
+        )
 
     header = LLMS_HEADER_RE.search(llms)
     if not header:
@@ -2636,6 +2723,32 @@ def update_readme_refresh_block(
     return True
 
 
+INPUT_KEYS = ("user", "languages", "stars", "registry")
+
+
+def load_inputs(path: Path) -> dict:
+    """Read a ``--dump`` recording back into the four inputs the build needs.
+
+    A recorded render is how the whole pipeline is exercised on a PR without a
+    token: same builders, same outline step, same budgets — only GitHub is absent.
+    """
+    try:
+        payload = json.loads(path.read_text(encoding="utf-8"))
+    except OSError as exc:
+        raise SystemExit(f"cannot read recorded inputs {path}: {exc}") from exc
+    except json.JSONDecodeError as exc:
+        raise SystemExit(f"recorded inputs {path} are not valid JSON: {exc}") from exc
+    missing = [key for key in INPUT_KEYS if key not in payload]
+    if missing:
+        raise SystemExit(f"recorded inputs {path} are missing {', '.join(missing)}")
+    return {
+        "user": payload["user"],
+        "languages": [tuple(item) for item in payload["languages"]],
+        "stars": payload["stars"],
+        "registry": payload["registry"],
+    }
+
+
 def main() -> None:
     global DRY_RUN, USER
     parser = argparse.ArgumentParser(description="Build self-hosted profile assets.")
@@ -2664,6 +2777,21 @@ def main() -> None:
         action="store_true",
         help="check committed artifacts against local claims and exit 1 on drift (no network)",
     )
+    parser.add_argument(
+        "--data",
+        default=None,
+        help="render from a recorded inputs JSON instead of GitHub (needs --out)",
+    )
+    parser.add_argument(
+        "--dump",
+        default=None,
+        help="write the collected inputs to this path, replayable with --data",
+    )
+    parser.add_argument(
+        "--out",
+        default=None,
+        help="write assets to this directory instead of the repository root",
+    )
     args = parser.parse_args()
     if args.audit:
         problems = audit_repo()
@@ -2689,45 +2817,78 @@ def main() -> None:
     if DRY_RUN:
         print("[dry-run] no files will be written")
 
-    print(f"Fetching user data for {USER}...")
-    try:
-        user_data = fetch_user_data()
-    except GitHubUnavailable as exc:
-        # Transient-only, mirroring the projects-registry policy below: a
-        # scheduled refresh must not go red (or churn files) because GitHub's API
-        # had a bad minute. A bad token or GraphQL error is NOT caught here and
-        # still exits non-zero; the ::warning:: keeps the skip visible in the
-        # Actions summary instead of a silent stale profile.
-        print(f"::warning::GitHub API unavailable; profile assets left untouched: {exc}")
-        return
+    out_root = Path(args.out).expanduser() if args.out else REPO_ROOT
+    if args.out:
+        out_root.mkdir(parents=True, exist_ok=True)
+    recorded = load_inputs(Path(args.data)) if args.data else None
+    if args.data and not args.out:
+        # Rendering from a recording into the repo would rewrite README from stale
+        # data; keep the fixture path strictly a preview.
+        raise SystemExit("--data needs --out DIR: a recorded render never touches the repo")
+
+    if recorded is not None:
+        print(f"Rendering from recorded inputs ({args.data}); no network, no token")
+        user_data = recorded["user"]
+        langs = recorded["languages"]
+        stars = recorded["stars"]
+        registry = recorded["registry"]
+    else:
+        print(f"Fetching user data for {USER}...")
+        try:
+            user_data = fetch_user_data()
+        except GitHubUnavailable as exc:
+            # Transient-only, mirroring the projects-registry policy below: a
+            # scheduled refresh must not go red (or churn files) because GitHub's API
+            # had a bad minute. A bad token or GraphQL error is NOT caught here and
+            # still exits non-zero; the ::warning:: keeps the skip visible in the
+            # Actions summary instead of a silent stale profile.
+            print(f"::warning::GitHub API unavailable; profile assets left untouched: {exc}")
+            return
+        days = extract_contributions(user_data)
+        total, current, longest = compute_streaks(days)
+        print(f"total={total} current={current} longest={longest}")
+
+        # Everything that can fail on the network or inside a builder runs BEFORE the
+        # first write: a raise between two write_asset calls used to leave half the
+        # cards refreshed, half stale, and README unrefreshed.
+        try:
+            langs = fetch_languages()
+        except (RuntimeError, urllib.error.URLError, TimeoutError):
+            # A silent skip left a stale card behind on a green CI run.
+            logging.exception("top-languages.svg could not be generated")
+            raise
+        print(f"top-languages: {len(langs)} languages")
+
+        # Stars decide the catalogue order, so a run that cannot read them must not
+        # silently ship a differently-ordered section: fail like any other missing
+        # input, before the first write.
+        stars = fetch_repo_stars()
+        print(f"stars: {len(stars)} public repos")
+
+        # A profile rebuild must not fail because the site registry is briefly
+        # unreachable: fetch the block, but on any failure leave README as-is.
+        registry = None
+        try:
+            registry = load_projects_registry(args.registry)
+        except (RuntimeError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
+            logging.warning("projects registry unavailable; README block left untouched: %s", exc)
+
+    if args.dump:
+        # The same payload `--data` reads, so a failed or surprising run can be
+        # replayed offline instead of re-asking GitHub for the same numbers.
+        Path(args.dump).write_text(
+            json.dumps(
+                {"user": user_data, "languages": langs, "stars": stars, "registry": registry},
+                ensure_ascii=False,
+                indent=1,
+                sort_keys=True,
+            ),
+            encoding="utf-8",
+        )
+        print(f"wrote recorded inputs to {args.dump}")
+
     days = extract_contributions(user_data)
     total, current, longest = compute_streaks(days)
-    print(f"total={total} current={current} longest={longest}")
-
-    # Everything that can fail on the network or inside a builder runs BEFORE the
-    # first write: a raise between two write_asset calls used to leave half the
-    # cards refreshed, half stale, and README unrefreshed.
-    try:
-        langs = fetch_languages()
-    except (RuntimeError, urllib.error.URLError, TimeoutError):
-        # A silent skip left a stale card behind on a green CI run.
-        logging.exception("top-languages.svg could not be generated")
-        raise
-    print(f"top-languages: {len(langs)} languages")
-
-    # Stars decide the catalogue order, so a run that cannot read them must not
-    # silently ship a differently-ordered section: fail like any other missing
-    # input, before the first write.
-    stars = fetch_repo_stars()
-    print(f"stars: {len(stars)} public repos")
-
-    # A profile rebuild must not fail because the site registry is briefly
-    # unreachable: fetch the block, but on any failure leave README as-is.
-    registry = None
-    try:
-        registry = load_projects_registry(args.registry)
-    except (RuntimeError, urllib.error.URLError, TimeoutError, OSError, ValueError) as exc:
-        logging.warning("projects registry unavailable; README block left untouched: %s", exc)
 
     contribution_types = extract_contribution_types(user_data)
     builders = {
@@ -2758,10 +2919,12 @@ def main() -> None:
         projects_block = build_projects_block(registry, stars)
 
     for name, content in cards.items():
-        write_asset(REPO_ROOT / name, content)
+        write_asset(out_root / name, content)
 
     if DRY_RUN:
         print("[dry-run] skip README refresh block")
+    elif out_root != REPO_ROOT:
+        print("recorded render: README left untouched")
     else:
         update_readme_refresh_block(days, projects_block)
 

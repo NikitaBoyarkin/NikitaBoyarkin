@@ -8,32 +8,43 @@ The rendered artifact is `README.md`; everything here is for whoever maintains i
 | Path | What |
 |---|---|
 | `README.md` | The profile (rendered on github.com/NikitaBoyarkin). |
-| `scripts/build_profile.py` | Generates `hero/stats/activity/metrics/contribution-types/monthly-activity/top-languages/projects.svg` **× 4 variants each** (light/dark × desktop/mobile), `llms.txt`, `profile.json`, and the README blocks (hero `<picture>`, activity cards, text version, "Last refreshed"). The All Projects block and both GEO files are derived from the projects registry, read from `NikitaBoyarkin.github.io` at `master` (`public/projects.json`). |
+| `scripts/build_profile.py` | Generates `hero/stats/activity/metrics/contribution-types/monthly-activity/top-languages/projects.svg` **× 4 variants each** (light/dark × desktop/mobile), `llms.txt`, `profile.json`, and the README blocks (hero `<picture>`, activity cards, text version, "Last refreshed"). The All Projects block and both GEO files are derived from the projects registry, read from `NikitaBoyarkin.github.io` at `master` (`public/projects.json`). Card text is written as outlines via `scripts/svg_text.py`. |
+| `scripts/svg_text.py` | Turns every `<text>` run into a `<path>` drawn from the bundled font, and keeps the original string in a `<metadata id='card-text'>` twin. Exposes `measure()` so the width guard uses the same shaping as the artifact. |
+| `assets/fonts/` | Geist Regular/SemiBold/Bold/ExtraBold (SIL OFL, `OFL.txt` alongside). Build-time only: no font reaches a reader. |
+| `fixtures/inputs.json` | A recorded GitHub payload: user data, languages, stars, registry. Feeds `--data` so the whole pipeline renders offline. |
 | `llms.txt` | Generated compact LLM index: role, headline numbers, every project with its result and case-study URL. Text twin of the SVG cards. |
 | `profile.json` | Generated JSON-LD (`Person` + two `ItemList`s) for AI search and ATS parsers. No timestamp: it changes only when the work does. |
 | `scripts/preview.sh` | Renders `README.md` locally as GitHub-flavored markdown and opens it in the browser (`scripts/preview.sh`). |
 | `tests/test_build_profile.py` | Pure-function tests for the generator (no network). |
-| `.github/workflows/ci.yml` | Lint + tests on every push/PR, plus liveness checks for the evidence-ledger and project links. |
-| `.github/workflows/profile.yml` | Daily (04:23 UTC) asset refresh; also runs on changes to the generator. |
-| `.github/workflows/snake.yml` | Daily contribution-snake refresh. |
-| `.github/workflows/update-notes.yml` | Daily "Recent notes" refresh from the site RSS. |
+| `tests/test_svg_text.py` | Outliner tests: outlines, anchoring, idempotency, and `measure()` vs the drawn path extent. |
+| `tests/test_recorded_render.py` | Runs the real CLI from `fixtures/inputs.json` twice and proves the artifact set is complete, token-free and deterministic. |
+| `.github/workflows/ci.yml` | Lint + tests, an offline recorded render, and liveness checks for the project links on every push/PR. |
+| `.github/workflows/profile.yml` | Daily (04:23 UTC) asset refresh, including the "Recent notes" table (the old `update-notes.yml` was folded in here); also runs on changes to the generator. |
+| `.github/workflows/snake.yml` | Daily contribution-snake refresh (third-party action; the only asset not built by `build_profile.py`). |
 
 ## Commands
 
 ```bash
-uv sync --all-groups              # dev deps: pytest, pytest-cov, ruff (see [dependency-groups])
-uv run pytest                     # tests (pure functions, no network)
+uv sync --all-groups              # build deps (fonttools, uharfbuzz) + pytest, pytest-cov, ruff
+uv run pytest                     # tests (no network; the recorded render shells out to itself)
 uv run ruff check scripts tests   # lint
 GH_USER=NikitaBoyarkin GH_TOKEN=$(gh auth token) uv run python scripts/build_profile.py --dry-run
 GH_USER=NikitaBoyarkin GH_TOKEN=$(gh auth token) uv run python scripts/build_profile.py
 GH_USER=NikitaBoyarkin uv run python scripts/build_profile.py --print-project-links  # one project/repo/case-study URL per line
 uv run python scripts/build_profile.py --audit   # local artifact gate (no network)
+uv run python scripts/build_profile.py --data fixtures/inputs.json --out /tmp/profile  # full render, no token
+GH_TOKEN=... uv run python scripts/build_profile.py --dump /tmp/inputs.json          # record a run
 scripts/preview.sh                # local README preview
 ```
 
 `GH_USER` selects the GitHub login to render; it never falls back to the shell
 `$USER` (which on macOS/Linux is the OS account, not the login). `GH_TOKEN` needs
 `read:user`/`repo` scope for the GraphQL calls.
+
+`--data` never writes the repository: it requires `--out`, renders the same 32
+cards plus both GEO files from the recording, and leaves `README.md` alone. That
+is how a pull request exercises the pipeline without a secret, and how a failed
+scheduled run is replayed. `--dump` writes the payload `--data` reads.
 
 ## GEO surface (`llms.txt`, `profile.json`)
 
@@ -66,6 +77,8 @@ validate step. It fails on:
 | a card variant (`-dark`, `-mobile`, `-mobile-dark`) missing on disk | a card never ships its light-desktop file alone |
 | a committed variant no `<source>` offers | the fix is wired into the README, not just built |
 | a card file that is not well-formed XML, or not a namespaced SVG | a damaged file cannot reach a reader as a broken image |
+| a card that still carries `<text>`, or lost its `card-text` metadata twin | the card is outlined, so its geometry cannot depend on the reader's font |
+| a `N projects` / `N Volta case studies` count written outside a generated block | a hand-written count cannot drift from the registry (README said 31 while the registry rendered 35) |
 | every `metrics` variant over the 80 KB budget | the size budget in `docs/prd-v2.md` REQ-018 |
 | the `<details>` text version disagreeing with the numbers rendered in `stats.svg` | the screen-reader restatement is not stale |
 | a `**N projects**` / `**N Volta case studies**` claim in README prose not equal to the generated `llms.txt` count | the hand-written header cannot outrun the work |
@@ -117,6 +130,32 @@ palette-scoped, because `0.14` of cream over a near-black field is a gridline
 nobody can see. One deliberate exception is semantic and kept: GitHub linguist
 colours in `top-languages.svg`.
 
+## Card text is outlined, not typed
+
+A card is an `<img>`, so it cannot load a font: every label was rendered in
+whatever `"Segoe UI", Ubuntu, sans-serif` the reader had. The same string measured
+349 px in Helvetica and 391 px in DejaVu Sans, and the mobile monthly title (a
+360 px card) was clipped for anyone on Linux. `scripts/svg_text.py` therefore
+converts each `<text>` run into a `<path>` at write time, shaped with the bundled
+Geist (SIL OFL, `assets/fonts/`) through uharfbuzz so kerning and letter-spacing
+are the same ones the guard measures.
+
+Two consequences are deliberate:
+
+- The original string survives in a `<metadata id='card-text'>` twin, because a
+  number drawn as a path is no longer readable by `--audit`, which compares the
+  cards against the README prose.
+- `test_no_variant_puts_text_outside_its_own_box` measures every run — including
+  `middle` and `end` anchored text, which the previous version skipped — with the
+  same font, and requires 6 px of air inside the box. Widening a title now fails
+  the suite instead of shipping a card that fits only on the author's machine.
+
+Build dependencies (`fonttools`, `uharfbuzz`) are declared in `pyproject.toml`; a
+machine without them fails the build with a message rather than writing cards that
+render differently for every reader. Font files are excluded from the global
+large-file guard in `large-file-guard.conf` — a subset would silently lose the
+glyph the next label needs.
+
 ## Four variants per card, and why
 
 GitHub serves a card as an `<img>`, so nothing inside the SVG can react to the
@@ -167,13 +206,14 @@ drop the section — the audit catches the missing text version instead).
 
 ## All Projects — tiered catalogue
 
-The section is tiered. 31 equal-weight cards made the flagship indistinguishable
-from the tail and put ~350 shields badges on one screen, so `FEATURED_SLUGS` (six
+The section is tiered. 35 equal-weight cards made the flagship indistinguishable
+from the tail and put hundreds of shields badges on one screen, so `FEATURED_SLUGS` (six
 curated cases, in authored order) render as full cards and everything else
 collapses into a track-grouped text index. The section still carries every
 project: `featured cards + index entries == registry count`, bound by
-`test_every_project_appears_exactly_once_in_the_section`, and the `**N projects**`
-claim is still audited against `llms.txt`.
+`test_every_project_appears_exactly_once_in_the_section`, and the
+`**N projects**` claim is audited against `llms.txt` — inside the generated block
+only; a hand-written count anywhere else fails `--audit`.
 
 If a registry is missing some `FEATURED_SLUGS` (a renamed project, a test
 fixture), the tier is topped up from the display order so the grid never shrinks
@@ -195,7 +235,7 @@ A card is assembled from the registry alone, in this order:
 | action badges | repo · **live star count** · demo · case study | raw `<a>`/`<img>`, because GitHub does not run the markdown parser inside a table cell; the star counter is shields' live endpoint, so it needs no rebuild; `flat-square` and a label-less counter keep all four on one line at half-column width; a private repo is not linked (its URL 404s) and gets a `repo-private` badge instead |
 | stack badges | `tools`, capped at `TOOL_LIMIT` | flat-square brand badges, one row |
 
-The description is never rendered. Six result lines are evidence; 31 of them would
+The description is never rendered. Six result lines are evidence; 29 of them would
 rebuild the wall this layout removed. Covers, track labels, titles, results and
 stacks all come from `public/projects.json`; nothing on a card is authored by hand.
 
@@ -203,7 +243,7 @@ stacks all come from `public/projects.json`; nothing on a card is authored by ha
 
 ```markdown
 <details>
-<summary><b>📚 The other 25 projects</b></summary>
+<summary><b>📚 The other 29 projects</b></summary>
 
 **Experiments (4 more)**
 
@@ -220,12 +260,13 @@ eyebrow, title, result, action badges, stack. A single grid would leave the trac
 eyebrow alone to carry a grouping a reader scans for; a text table would be a
 different visual language from the tier above it.
 
-Cost, measured: the tail reinstates the shields badges — **281** badge
-occurrences and **~81 KB** README, against **93 / 47.5 KB** when the tail was a
-text table. That is a deliberate owner decision (every table must look like
-Selected work), so do not "optimise" it back to a text table without asking.
-`_tail_grids` pads an odd group with an empty cell, so each track's last row
-stays a two-column row.
+Cost, measured on 2027-01-02 (`grep -c img.shields.io README.md`): the tail
+reinstates the shields badges — **310** occurrences in an **85 KB** README. That
+is a deliberate owner decision (every table must look like Selected work), so do
+not "optimise" it back to a text table without asking. The number moves with the
+registry, so treat it as a measurement, not a budget.
+`_tail_grids` pads an odd group with an empty cell, so each track's last row stays
+a two-column row.
 
 The Volta appendix stays a text list: its 23 sub-cases have no cover and no stack,
 so the same card would be two thirds empty.

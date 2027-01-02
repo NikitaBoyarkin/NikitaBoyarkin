@@ -1,0 +1,679 @@
+{
+ "languages": [
+  [
+   "Python",
+   1240000,
+   "#3776AB"
+  ],
+  [
+   "SQL",
+   320000,
+   "#e38c00"
+  ],
+  [
+   "Jupyter Notebook",
+   180000,
+   "#DA5B0B"
+  ],
+  [
+   "TypeScript",
+   90000,
+   "#3178C6"
+  ]
+ ],
+ "registry": {
+  "projects": [
+   {
+    "demo": "https://example.test/demos/volta/",
+    "description": "Volta Neobank — Product Analytics in one line.",
+    "github": "https://github.com/NikitaBoyarkin/volta-banking",
+    "href": "https://example.test/projects/volta/",
+    "private": false,
+    "result": "KYC conversion +5.72 pp on a 12-month model.",
+    "slug": "volta",
+    "title": "Volta Neobank — Product Analytics",
+    "tools": [
+     "Python",
+     "pandas",
+     "SciPy"
+    ],
+    "track": "experiments"
+   },
+   {
+    "demo": null,
+    "description": "SQL Analytics Case Study in one line.",
+    "github": "https://github.com/NikitaBoyarkin/sql-analytics-case-study",
+    "href": "https://example.test/projects/sql/",
+    "private": false,
+    "result": "25 SQL cases, each with a checked result.",
+    "slug": "sql",
+    "title": "SQL Analytics Case Study",
+    "tools": [
+     "SQL",
+     "dbt",
+     "DuckDB"
+    ],
+    "track": "analytics"
+   },
+   {
+    "demo": null,
+    "description": "Product A/B & Funnel Analytics in one line.",
+    "github": "https://github.com/NikitaBoyarkin/product-ab-funnel-analytics",
+    "href": "https://example.test/projects/product-ab-funnel/",
+    "private": true,
+    "result": "Conversion versus retention, resolved per segment.",
+    "slug": "product-ab-funnel",
+    "title": "Product A/B & Funnel Analytics",
+    "tools": [
+     "Python",
+     "DuckDB",
+     "SciPy"
+    ],
+    "track": "product"
+   }
+  ],
+  "volta_cases": [
+   {
+    "description": "Gate moved after onboarding.",
+    "github": "https://github.com/NikitaBoyarkin/volta-banking",
+    "href": "https://example.test/projects/volta/kyc/",
+    "result": "+5.72 pp",
+    "slug": "kyc",
+    "title": "KYC A/B"
+   },
+   {
+    "description": "Twelve-month cohort curve.",
+    "github": "https://github.com/NikitaBoyarkin/volta-banking",
+    "href": "https://example.test/projects/volta/ltv/",
+    "result": "EUR 282K",
+    "slug": "ltv",
+    "title": "Retention LTV"
+   }
+  ]
+ },
+ "stars": {
+  "NikitaBoyarkin/ab_test": 5,
+  "NikitaBoyarkin/volta-banking": 5
+ },
+ "user": {
+  "user": {
+   "contributionsCollection": {
+    "contributionCalendar": {
+     "weeks": [
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 3,
+         "date": "2026-09-01"
+        },
+        {
+         "contributionCount": 13,
+         "date": "2026-09-02"
+        },
+        {
+         "contributionCount": 4,
+         "date": "2026-09-03"
+        },
+        {
+         "contributionCount": 14,
+         "date": "2026-09-04"
+        },
+        {
+         "contributionCount": 5,
+         "date": "2026-09-05"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-09-06"
+        },
+        {
+         "contributionCount": 4,
+         "date": "2026-09-07"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 14,
+         "date": "2026-09-08"
+        },
+        {
+         "contributionCount": 5,
+         "date": "2026-09-09"
+        },
+        {
+         "contributionCount": 15,
+         "date": "2026-09-10"
+        },
+        {
+         "contributionCount": 6,
+         "date": "2026-09-11"
+        },
+        {
+         "contributionCount": 16,
+         "date": "2026-09-12"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-09-13"
+        },
+        {
+         "contributionCount": 15,
+         "date": "2026-09-14"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 6,
+         "date": "2026-09-15"
+        },
+        {
+         "contributionCount": 16,
+         "date": "2026-09-16"
+        },
+        {
+         "contributionCount": 7,
+         "date": "2026-09-17"
+        },
+        {
+         "contributionCount": 17,
+         "date": "2026-09-18"
+        },
+        {
+         "contributionCount": 8,
+         "date": "2026-09-19"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-09-20"
+        },
+        {
+         "contributionCount": 7,
+         "date": "2026-09-21"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 17,
+         "date": "2026-09-22"
+        },
+        {
+         "contributionCount": 8,
+         "date": "2026-09-23"
+        },
+        {
+         "contributionCount": 18,
+         "date": "2026-09-24"
+        },
+        {
+         "contributionCount": 9,
+         "date": "2026-09-25"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-09-26"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-09-27"
+        },
+        {
+         "contributionCount": 18,
+         "date": "2026-09-28"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 9,
+         "date": "2026-09-29"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-09-30"
+        },
+        {
+         "contributionCount": 10,
+         "date": "2026-10-01"
+        },
+        {
+         "contributionCount": 1,
+         "date": "2026-10-02"
+        },
+        {
+         "contributionCount": 11,
+         "date": "2026-10-03"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-10-04"
+        },
+        {
+         "contributionCount": 10,
+         "date": "2026-10-05"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 1,
+         "date": "2026-10-06"
+        },
+        {
+         "contributionCount": 11,
+         "date": "2026-10-07"
+        },
+        {
+         "contributionCount": 2,
+         "date": "2026-10-08"
+        },
+        {
+         "contributionCount": 12,
+         "date": "2026-10-09"
+        },
+        {
+         "contributionCount": 3,
+         "date": "2026-10-10"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-10-11"
+        },
+        {
+         "contributionCount": 2,
+         "date": "2026-10-12"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 12,
+         "date": "2026-10-13"
+        },
+        {
+         "contributionCount": 3,
+         "date": "2026-10-14"
+        },
+        {
+         "contributionCount": 13,
+         "date": "2026-10-15"
+        },
+        {
+         "contributionCount": 4,
+         "date": "2026-10-16"
+        },
+        {
+         "contributionCount": 14,
+         "date": "2026-10-17"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-10-18"
+        },
+        {
+         "contributionCount": 13,
+         "date": "2026-10-19"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 4,
+         "date": "2026-10-20"
+        },
+        {
+         "contributionCount": 14,
+         "date": "2026-10-21"
+        },
+        {
+         "contributionCount": 5,
+         "date": "2026-10-22"
+        },
+        {
+         "contributionCount": 15,
+         "date": "2026-10-23"
+        },
+        {
+         "contributionCount": 6,
+         "date": "2026-10-24"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-10-25"
+        },
+        {
+         "contributionCount": 5,
+         "date": "2026-10-26"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 15,
+         "date": "2026-10-27"
+        },
+        {
+         "contributionCount": 6,
+         "date": "2026-10-28"
+        },
+        {
+         "contributionCount": 16,
+         "date": "2026-10-29"
+        },
+        {
+         "contributionCount": 7,
+         "date": "2026-10-30"
+        },
+        {
+         "contributionCount": 17,
+         "date": "2026-10-31"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-11-01"
+        },
+        {
+         "contributionCount": 16,
+         "date": "2026-11-02"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 7,
+         "date": "2026-11-03"
+        },
+        {
+         "contributionCount": 17,
+         "date": "2026-11-04"
+        },
+        {
+         "contributionCount": 8,
+         "date": "2026-11-05"
+        },
+        {
+         "contributionCount": 18,
+         "date": "2026-11-06"
+        },
+        {
+         "contributionCount": 9,
+         "date": "2026-11-07"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-11-08"
+        },
+        {
+         "contributionCount": 8,
+         "date": "2026-11-09"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 18,
+         "date": "2026-11-10"
+        },
+        {
+         "contributionCount": 9,
+         "date": "2026-11-11"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-11-12"
+        },
+        {
+         "contributionCount": 10,
+         "date": "2026-11-13"
+        },
+        {
+         "contributionCount": 1,
+         "date": "2026-11-14"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-11-15"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-11-16"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 10,
+         "date": "2026-11-17"
+        },
+        {
+         "contributionCount": 1,
+         "date": "2026-11-18"
+        },
+        {
+         "contributionCount": 11,
+         "date": "2026-11-19"
+        },
+        {
+         "contributionCount": 2,
+         "date": "2026-11-20"
+        },
+        {
+         "contributionCount": 12,
+         "date": "2026-11-21"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-11-22"
+        },
+        {
+         "contributionCount": 11,
+         "date": "2026-11-23"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 2,
+         "date": "2026-11-24"
+        },
+        {
+         "contributionCount": 12,
+         "date": "2026-11-25"
+        },
+        {
+         "contributionCount": 3,
+         "date": "2026-11-26"
+        },
+        {
+         "contributionCount": 13,
+         "date": "2026-11-27"
+        },
+        {
+         "contributionCount": 4,
+         "date": "2026-11-28"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-11-29"
+        },
+        {
+         "contributionCount": 3,
+         "date": "2026-11-30"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 13,
+         "date": "2026-12-01"
+        },
+        {
+         "contributionCount": 4,
+         "date": "2026-12-02"
+        },
+        {
+         "contributionCount": 14,
+         "date": "2026-12-03"
+        },
+        {
+         "contributionCount": 5,
+         "date": "2026-12-04"
+        },
+        {
+         "contributionCount": 15,
+         "date": "2026-12-05"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-12-06"
+        },
+        {
+         "contributionCount": 14,
+         "date": "2026-12-07"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 5,
+         "date": "2026-12-08"
+        },
+        {
+         "contributionCount": 15,
+         "date": "2026-12-09"
+        },
+        {
+         "contributionCount": 6,
+         "date": "2026-12-10"
+        },
+        {
+         "contributionCount": 16,
+         "date": "2026-12-11"
+        },
+        {
+         "contributionCount": 7,
+         "date": "2026-12-12"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-12-13"
+        },
+        {
+         "contributionCount": 6,
+         "date": "2026-12-14"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 16,
+         "date": "2026-12-15"
+        },
+        {
+         "contributionCount": 7,
+         "date": "2026-12-16"
+        },
+        {
+         "contributionCount": 17,
+         "date": "2026-12-17"
+        },
+        {
+         "contributionCount": 8,
+         "date": "2026-12-18"
+        },
+        {
+         "contributionCount": 18,
+         "date": "2026-12-19"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-12-20"
+        },
+        {
+         "contributionCount": 17,
+         "date": "2026-12-21"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 8,
+         "date": "2026-12-22"
+        },
+        {
+         "contributionCount": 18,
+         "date": "2026-12-23"
+        },
+        {
+         "contributionCount": 9,
+         "date": "2026-12-24"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-12-25"
+        },
+        {
+         "contributionCount": 10,
+         "date": "2026-12-26"
+        },
+        {
+         "contributionCount": 0,
+         "date": "2026-12-27"
+        },
+        {
+         "contributionCount": 9,
+         "date": "2026-12-28"
+        }
+       ]
+      },
+      {
+       "contributionDays": [
+        {
+         "contributionCount": 0,
+         "date": "2026-12-29"
+        },
+        {
+         "contributionCount": 10,
+         "date": "2026-12-30"
+        },
+        {
+         "contributionCount": 1,
+         "date": "2026-12-31"
+        }
+       ]
+      }
+     ]
+    },
+    "totalCommitContributions": 1500,
+    "totalIssueContributions": 40,
+    "totalPullRequestContributions": 120,
+    "totalPullRequestReviewContributions": 30
+   },
+   "createdAt": "2019-04-01T00:00:00Z",
+   "followers": {
+    "totalCount": 509
+   },
+   "repositories": {
+    "totalCount": 60
+   }
+  }
+ }
+}

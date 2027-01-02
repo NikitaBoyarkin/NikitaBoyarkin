@@ -3,6 +3,14 @@ name = "nikitaboyarkin-profile"
 version = "0.0.0"
 description = "Self-hosted GitHub profile assets for github.com/NikitaBoyarkin"
 requires-python = ">=3.10"
+# Card text is converted to outlines at write time, so the rendered geometry is
+# the same on every machine instead of depending on which "Segoe UI, Ubuntu,
+# sans-serif" the reader happens to have. fonttools draws the glyphs, uharfbuzz
+# shapes them (kerning, ligatures) — both are needed to build, not to view.
+dependencies = [
+    "fonttools>=4.50",
+    "uharfbuzz>=0.37",
+]
 
 [dependency-groups]
 dev = [

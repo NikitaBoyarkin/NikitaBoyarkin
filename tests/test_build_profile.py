@@ -20,6 +20,7 @@ SCRIPTS = Path(__file__).resolve().parent.parent / "scripts"
 sys.path.insert(0, str(SCRIPTS))
 
 import build_profile as bp  # noqa: E402
+import svg_text  # noqa: E402
 
 
 # ---------- compute_streaks ----------
@@ -698,25 +699,37 @@ def test_mobile_variants_are_narrow_enough_and_still_legible():
         assert min(sizes) >= MIN_CARD_FONT_PX, f"{stem}-mobile renders {min(sizes)}px text"
 
 
-def test_no_variant_puts_text_outside_its_own_box():
-    """Re-narrowing a card is exactly when geometry silently overflows.
+MIN_TEXT_MARGIN_PX = 6
+"""Cards are outlined with a bundled font, so a text run's width is knowable here.
 
-    Only left-anchored text is measured from x: `middle` and `end` anchors sit at
-    or before their x, so they cannot overflow to the right.
+Six pixels of air on each side is the floor: the mobile monthly title shipped at
+349-391 px depending on the reader's font, in a 360 px box, and looked clipped
+before the outliner existed.
+"""
+
+
+def test_no_variant_puts_text_outside_its_own_box():
+    """Every run, whatever its anchor, must fit its card with room to breathe.
+
+    The previous version skipped `middle` and `end` anchored text — which is most
+    of the cards — so an overlong centred title could overflow a re-narrowed card
+    while the suite stayed green. Widths are measured with the same shaping the
+    outliner uses, so the test cannot disagree with the artifact.
     """
+    import svg_text  # local import kept: the test reads builders, not the module API
+
     for (stem, suffix), svg in _all_variants().items():
         width, height = _svg_geometry(svg)
-        for match in re.finditer(r"<text ([^>]*)>", svg):
-            attrs = match.group(1)
-            x_match = re.search(r"x='([\d.]+)'", attrs)
-            if not x_match or "text-anchor" in attrs:
+        for run in svg_text.iter_text_runs(svg):
+            if not run.text.strip():
                 continue
-            x = float(x_match.group(1))
-            assert x <= width, f"{stem}{suffix}: text at x={x} exceeds width {width}"
-            y_match = re.search(r"y='([\d.]+)'", attrs)
-            if y_match:
-                y = float(y_match.group(1))
-                assert y <= height, f"{stem}{suffix}: text at y={y} exceeds height {height}"
+            text_w = svg_text.measure(run.text, run.weight, run.size, run.letter_spacing)
+            left = {"middle": run.x - text_w / 2, "end": run.x - text_w}.get(run.anchor, run.x)
+            right = left + text_w
+            where = f"{stem}{suffix}: {run.text!r} spans {left:.1f}..{right:.1f}"
+            assert left >= MIN_TEXT_MARGIN_PX, f"{where} in a {width:g}px box (left edge)"
+            assert right <= width - MIN_TEXT_MARGIN_PX, f"{where} in a {width:g}px box (right edge)"
+            assert run.y <= height - 2, f"{stem}{suffix}: baseline at y={run.y} exceeds {height}"
 
 
 def test_dark_variants_use_the_dark_palette_and_light_uses_light():
@@ -1877,13 +1890,17 @@ def _full_asset_tree(projects=2):
     svgs = {}
     for stem in bp.CARD_STEMS:
         for suffix, _palette, _layout in bp.CARD_VARIANTS:
-            svgs[f"{stem}{suffix}.svg"] = f"<svg xmlns='{bp.SVG_NS}'/>"
+            # Committed cards are outlined, so the audit demands a metadata twin and
+            # no <text>; the stub carries both without paying for 32 real renders.
+            svgs[f"{stem}{suffix}.svg"] = (
+                f"<svg xmlns='{bp.SVG_NS}'><metadata id='card-text'>stub</metadata></svg>"
+            )
 
     days = _days([1] * 7 + [0] * 24)
     total, current, longest = bp.compute_streaks(days)
     week = sum(d["contributionCount"] for d in days[-7:])
-    svgs["stats.svg"] = bp.build_stats_svg(
-        _full_user_data(), total=total, current=current, longest=longest
+    svgs["stats.svg"] = svg_text.outline(
+        bp.build_stats_svg(_full_user_data(), total=total, current=current, longest=longest)
     )
 
     pictures = []
@@ -1898,8 +1915,11 @@ def _full_asset_tree(projects=2):
 
     readme = "\n".join(
         [
-            f"**{projects} projects**",
             f"_Last refreshed: 2026-01-01 00:00 UTC · {week} contributions in the last 7 days_",
+            "",
+            bp.ALL_PROJECTS_START,
+            f"**{projects} projects**",
+            bp.ALL_PROJECTS_END,
             "",
             *pictures,
             "",
@@ -1951,10 +1971,18 @@ def test_audit_passes_on_a_consistent_repo(tmp_path):
 
 
 def test_audit_flags_a_claim_that_outran_the_work(tmp_path):
-    root = _consistent_repo(
-        tmp_path, readme=f'**30 projects**\n\n<img src="{bp.RAW_ASSET_PREFIX}hero.svg">\n'
-    )
+    default_readme, svgs = _full_asset_tree(projects=2)
+    readme = default_readme.replace("**2 projects**", "**30 projects**")
+    root = _consistent_repo(tmp_path, readme=readme, svgs=svgs)
     assert any("claims 30 projects" in problem for problem in bp.audit_repo(root))
+
+
+def test_audit_flags_a_project_count_written_outside_a_generated_block(tmp_path):
+    default_readme, svgs = _full_asset_tree(projects=2)
+    readme = default_readme + "\nShips in one of the 31 projects.\n"
+    root = _consistent_repo(tmp_path, readme=readme, svgs=svgs)
+    problems = bp.audit_repo(root)
+    assert any("'31 projects' by hand" in problem for problem in problems)
 
 
 def test_audit_flags_a_referenced_asset_that_is_gone(tmp_path):

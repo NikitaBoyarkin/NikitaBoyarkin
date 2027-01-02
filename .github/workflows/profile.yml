@@ -27,6 +27,11 @@ jobs:
           token: ${{ secrets.STREAK_PAT }}
           fetch-depth: 0
 
+      - name: Install build tools
+        # fonttools + uharfbuzz outline the card text; without them the build stops
+        # with a message instead of writing cards that render per-reader.
+        run: python3 -m pip install --user --break-system-packages fonttools uharfbuzz
+
       - name: Build self-hosted profile assets
         env:
           GH_TOKEN: ${{ secrets.STREAK_PAT }}

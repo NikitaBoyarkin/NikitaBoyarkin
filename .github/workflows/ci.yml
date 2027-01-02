@@ -25,7 +25,7 @@ jobs:
           python-version: "3.12"
 
       - name: Install dev tools
-        run: pip install pytest pytest-cov ruff
+        run: pip install pytest pytest-cov ruff fonttools uharfbuzz
 
       - name: Lint
         run: ruff check scripts tests
@@ -37,6 +37,11 @@ jobs:
         # Local, token-free: dead asset refs, orphan SVGs, size budget, and every
         # number the README states in prose against the generated llms.txt.
         run: python3 scripts/build_profile.py --audit
+
+      - name: Recorded render (no token)
+        # The pipeline, replayed from fixtures/inputs.json: proves a PR from a fork
+        # can still build every card and both GEO files without a secret.
+        run: python3 scripts/build_profile.py --data fixtures/inputs.json --out "$RUNNER_TEMP/profile"
 
   project-links:
     runs-on: ubuntu-latest

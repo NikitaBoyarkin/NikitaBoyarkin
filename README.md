@@ -384,7 +384,7 @@
 ### ⚡ Activity
 
 <!-- LAST-REFRESHED:START -->
-_Last refreshed: 2027-01-02 11:37 UTC · 99 contributions in the last 7 days_
+_Last refreshed: 2027-01-02 12:52 UTC · 91 contributions in the last 7 days_
 <!-- LAST-REFRESHED:END -->
 
 <details>
@@ -449,7 +449,7 @@ _Last refreshed: 2027-01-02 11:37 UTC · 99 contributions in the last 7 days_
 </p>
 
 <!-- TEXT-VERSION:START -->
-**Activity as text.** 21571 contributions in the last year across 303 active days. 99 in the last 7 days, 1175 in the last 30. Current streak 157 days, longest 157 days.
+**Activity as text.** 2085 contributions in the last year across 167 active days. 91 in the last 7 days, 281 in the last 30. Current streak 18 days, longest 116 days.
 <!-- TEXT-VERSION:END -->
 
 </details>
@@ -487,7 +487,7 @@ _Last refreshed: 2027-01-02 11:37 UTC · 99 contributions in the last 7 days_
 | Shipping & Quality | ![uv](https://img.shields.io/badge/uv-de5ff9?logoColor=white) ![pytest](https://img.shields.io/badge/pytest-0A9EDC?logo=pytest&logoColor=white) ![Docker](https://img.shields.io/badge/Docker-2496ED?logo=docker&logoColor=white) ![GitHub Actions](https://img.shields.io/badge/GitHub_Actions-2088FF?logo=githubactions&logoColor=white) ![FastAPI](https://img.shields.io/badge/FastAPI-009688?logo=fastapi&logoColor=white) ![aiogram](https://img.shields.io/badge/aiogram-2A9B5C?logo=telegram&logoColor=white) ![Playwright](https://img.shields.io/badge/Playwright-2EAD33) |
 | Web & Publishing | ![Astro](https://img.shields.io/badge/Astro-BC52EE?logo=astro&logoColor=white) ![D3](https://img.shields.io/badge/D3-F9A03C?logo=d3&logoColor=white) ![Quartz](https://img.shields.io/badge/Quartz_v4-2E5C6E?logoColor=white) ![Obsidian](https://img.shields.io/badge/Obsidian-7C3AED?logo=obsidian&logoColor=white) |
 
-<sub>Exploring next: ClickHouse · Bayesian A/B testing · real-time pipelines — every other badge above ships in one of the 31 projects.</sub>
+<sub>Exploring next: ClickHouse · Bayesian A/B testing · real-time pipelines — every other badge above ships in one of the projects below.</sub>
 
 ---
 
@@ -519,7 +519,7 @@ that is the most useful message I can get.
 
 **Actions.** Published the work end-to-end. Projects are grouped into Experiments / Analytics / Product / Engineering, the Volta flagship carries 23 linked sub-cases, and the portfolio site at https://nikitaboyarkin.github.io renders every case study. In the site, headline numbers are frozen in `src/lib/metrics.ts` and CI-checked; profile cards and stats are self-hosted via `scripts/build_profile.py`.
 
-**Result.** A public portfolio site plus a self-hosted profile: 31 projects across four tracks, each with a case study, a demo and a repository; the Volta flagship at +5.72 pp KYC conversion, €208.5K A/B impact (12 mo) and €282K retention LTV; and every method linked back to the repository that produced it.
+**Result.** A public portfolio site plus a self-hosted profile: every project across four tracks has a case study, a demo and a repository; the Volta flagship at +5.72 pp KYC conversion, €208.5K A/B impact (12 mo) and €282K retention LTV; and every method linked back to the repository that produced it.
 
 </details>
 
